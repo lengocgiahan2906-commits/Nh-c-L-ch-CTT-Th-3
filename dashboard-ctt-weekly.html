@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CTT Weekly · Dashboard Nhắc Lịch Tiêm Chủng</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #FFFCFB;
+  --bg-rose: #FFF6F9;
+  --card: #FFFFFF;
+  --rose-pale: #FCE9F0;
+  --rose-light: #FBD9E7;
+  --rose-mid: #F4A8C9;
+  --rose-strong: #E85D8C;
+  --rose-deep: #C73E6C;
+  --ink: #3A2530;
+  --ink-soft: #7C6470;
+  --ink-faint: #B79AA8;
+  --line: #F3DCE6;
+  --mint: #7FC9A8;
+  --mint-bg: #E8F6EE;
+  --mint-dark: #3E8F62;
+  --amber: #E0A23B;
+  --amber-bg: #FBF1DE;
+  --amber-dark: #B17B1E;
+  --sky: #6FA8DC;
+  --sky-bg: #E9F2FB;
+  --sky-dark: #3E78B0;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: var(--bg);
+  font-family: 'Be Vietnam Pro', -apple-system, sans-serif;
+  color: var(--ink);
+}
+#app { display: flex; width: 100%; height: 100vh; overflow: hidden; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: 248px; min-width: 248px;
+  background: linear-gradient(180deg, var(--rose-strong) 0%, var(--rose-deep) 100%);
+  color: white;
+  display: flex; flex-direction: column;
+  padding: 22px 16px; gap: 18px;
+}
+.sidebar__brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.sidebar__brand-icon {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.sidebar__brand-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 16.5px; line-height: 1.15; }
+.sidebar__brand-sub { font-size: 11px; opacity: 0.78; margin-top: 1px; }
+.sidebar__week {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 13px; padding: 10px 12px;
+  color: white; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: background 0.15s;
+}
+.sidebar__week:hover { background: rgba(255,255,255,0.22); }
+.sidebar__week span { flex: 1; text-align: left; }
+.sidebar__nav { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.sidebar__item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 12px; border-radius: 12px; border: none;
+  background: transparent; color: rgba(255,255,255,0.82);
+  font-size: 13.5px; font-weight: 600; text-align: left;
+  cursor: pointer; transition: background 0.15s, color 0.15s;
+  font-family: inherit; width: 100%;
+}
+.sidebar__item:hover { background: rgba(255,255,255,0.12); color: white; }
+.sidebar__item.is-active { background: rgba(255,255,255,0.96); color: var(--rose-deep); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+.sidebar__item svg { flex-shrink: 0; }
+.sidebar__footer { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 10.5px; opacity: 0.65; padding: 0 6px; }
+
+/* ---------- Main ---------- */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--card);
+  flex-shrink: 0;
+}
+.topbar__left { display: flex; flex-direction: column; gap: 5px; }
+.topbar__title { font-family: 'Fraunces', serif; font-size: 21px; font-weight: 600; color: var(--ink); }
+.data-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  width: fit-content;
+}
+.data-badge--live { background: var(--mint-bg); color: var(--mint-dark); }
+.data-badge--loading { background: var(--sky-bg); color: var(--sky-dark); }
+.data-badge--error { background: var(--amber-bg); color: var(--amber-dark); cursor: help; }
+.data-badge--snapshot { background: var(--rose-pale); color: var(--ink-faint); }
+.topbar__week-chip {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--rose-pale); border: 1px solid var(--rose-light); color: var(--rose-deep);
+  border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+.topbar__week-chip:hover { background: var(--rose-light); }
+.main__scroll { flex: 1; overflow-y: auto; padding: 24px 28px 48px; }
+.tab-content { display: flex; flex-direction: column; gap: 20px; max-width: 1180px; }
+
+/* ---------- Section header ---------- */
+.section-header__title { display: flex; align-items: center; gap: 9px; color: var(--rose-deep); }
+.section-header__title h2 { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 600; margin: 0; color: var(--ink); }
+.section-header__sub { margin: 4px 0 0 27px; font-size: 13px; color: var(--ink-soft); }
+
+/* ---------- Stat grid & cards ---------- */
+.stat-grid { display: grid; gap: 14px; }
+.stat-grid--6 { grid-template-columns: repeat(6, 1fr); }
+.stat-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.statcard {
+  background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 9px;
+  position: relative; overflow: hidden; transition: transform 0.15s, box-shadow 0.15s;
+}
+.statcard::before { content: ""; position: absolute; top: -30px; right: -30px; width: 90px; height: 90px; border-radius: 50%; opacity: 0.5; }
+.statcard--rose::before { background: var(--rose-pale); }
+.statcard--mint::before { background: var(--mint-bg); }
+.statcard--sky::before { background: var(--sky-bg); }
+.statcard--amber::before { background: var(--amber-bg); }
+.statcard:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(232,93,140,0.10); }
+.statcard__top { display: flex; align-items: center; gap: 8px; z-index: 1; }
+.statcard__icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.statcard--rose .statcard__icon { background: var(--rose-pale); color: var(--rose-deep); }
+.statcard--mint .statcard__icon { background: var(--mint-bg); color: var(--mint-dark); }
+.statcard--sky .statcard__icon { background: var(--sky-bg); color: var(--sky-dark); }
+.statcard--amber .statcard__icon { background: var(--amber-bg); color: var(--amber-dark); }
+.statcard__label { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em; }
+.statcard__value { font-family: 'Fraunces', serif; font-size: 23px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; z-index: 1; }
+.trend { font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; z-index: 1; width: fit-content; }
+.trend--up { color: #3E8F62; }
+.trend--down { color: var(--rose-deep); }
+.trend--flat { color: var(--ink-faint); }
+
+/* ---------- Cards ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px 14px; }
+.card__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+.card__head h3 { font-family: 'Fraunces', serif; font-size: 15.5px; font-weight: 600; margin: 0; color: var(--ink); }
+.card__head-note { font-size: 11.5px; color: var(--ink-faint); font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+
+.seg-control { display: flex; background: var(--rose-pale); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg-control button { border: none; background: transparent; padding: 6px 12px; font-size: 11.5px; font-weight: 700; color: var(--rose-deep); border-radius: 8px; cursor: pointer; font-family: inherit; }
+.seg-control button.is-active { background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+.legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 10px; padding: 0 4px; }
+.legend-grid__item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
+.legend-grid__dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.legend-grid__name { color: var(--ink-soft); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend-grid__value { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- SVG chart tooltip ---------- */
+.chart-wrap { position: relative; }
+.svg-tooltip {
+  position: absolute; pointer-events: none; background: white; border: 1px solid var(--line);
+  border-radius: 12px; padding: 8px 11px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  font-size: 12px; z-index: 10; opacity: 0; transition: opacity 0.1s; white-space: nowrap;
+}
+.svg-tooltip.is-visible { opacity: 1; }
+.svg-tooltip__label { font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.svg-tooltip__row { display: flex; align-items: center; gap: 6px; }
+.svg-tooltip__dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.svg-tooltip__value { font-weight: 700; margin-left: 6px; }
+
+/* ---------- Group table ---------- */
+.grouptable-wrap { display: flex; flex-direction: column; gap: 8px; }
+.grouptable { width: 100%; border-collapse: separate; border-spacing: 0; background: white; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font-size: 13px; }
+.grouptable thead th { background: var(--rose-pale); color: var(--rose-deep); font-size: 11px; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 700; padding: 11px 14px; text-align: left; }
+.grouptable tbody td { padding: 13px 14px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.tag { font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+.tag--rose { background: var(--rose-pale); color: var(--rose-deep); }
+.tag--mint { background: var(--mint-bg); color: var(--mint-dark); }
+.grouptable__note { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-faint); margin: 0; padding: 0 4px; }
+
+/* ---------- Data table ---------- */
+.table-scroll { overflow-x: auto; }
+.datatable { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 720px; }
+.datatable thead th { position: sticky; top: 0; background: var(--bg-rose); color: var(--ink-soft); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 700; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+.datatable tbody tr:hover { background: var(--bg-rose); }
+.datatable tbody td { padding: 10px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; color: var(--ink); }
+.datatable__name { font-weight: 600; }
+
+/* ---------- Region cards ---------- */
+.region-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.region-card { background: white; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.region-card__head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.region-card__rank { font-family: 'Fraunces', serif; font-size: 12px; font-weight: 700; color: var(--rose-mid); }
+.region-card__name { font-weight: 700; font-size: 13.5px; color: var(--ink); }
+.region-card__bar-track { height: 6px; background: var(--rose-pale); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+.region-card__bar-fill { height: 100%; background: linear-gradient(90deg, var(--rose-mid), var(--rose-strong)); border-radius: 999px; }
+.region-card__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 4px; }
+.region-card__stat-label { display: block; font-size: 10px; color: var(--ink-faint); text-transform: uppercase; font-weight: 700; letter-spacing: 0.02em; }
+.region-card__stat-value { display: block; font-size: 13px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- Guide tab ---------- */
+.guide-prose { font-size: 13.5px; line-height: 1.7; color: var(--ink-soft); }
+.guide-prose p { margin: 0 0 10px; }
+.guide-prose ul { margin: 0 0 10px; padding-left: 20px; }
+.guide-prose li { margin-bottom: 6px; }
+.guide-prose strong { color: var(--ink); }
+.guide-prose code { background: var(--rose-pale); color: var(--rose-deep); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+.code-block { background: #2A1F26; color: #F4D9E5; border-radius: 14px; padding: 16px 18px; font-size: 12px; line-height: 1.6; overflow-x: auto; font-family: 'SF Mono', Consolas, monospace; margin: 10px 0; white-space: pre; }
+.metric-explain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.metric-explain { background: var(--bg-rose); border-radius: 14px; padding: 13px 14px; }
+.metric-explain__code { font-family: 'Fraunces', serif; font-weight: 700; font-size: 14px; color: var(--rose-deep); }
+.metric-explain__name { font-size: 12px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+.metric-explain__desc { font-size: 12px; color: var(--ink-soft); margin-top: 4px; line-height: 1.5; }
+.result-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.result-type { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 600; }
+.result-type--mint { background: var(--mint-bg); color: var(--mint-dark); }
+.result-type--amber { background: var(--amber-bg); color: var(--amber-dark); }
+.result-type--sky { background: var(--sky-bg); color: var(--sky-dark); }
+.result-type--rose { background: var(--rose-pale); color: var(--rose-deep); }
+
+/* ---------- Week picker overlay ---------- */
+.weekpicker-overlay { position: fixed; inset: 0; background: rgba(58,37,48,0.32); display: flex; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(2px); }
+.weekpicker { background: white; border-radius: 20px; padding: 18px; width: 360px; max-height: 70vh; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.25); }
+.weekpicker__title { display: flex; align-items: center; gap: 8px; font-family: 'Fraunces', serif; font-weight: 600; font-size: 16px; color: var(--ink); margin-bottom: 12px; }
+.weekpicker__list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.weekpicker__item { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; border: 1px solid var(--line); background: var(--bg-rose); border-radius: 13px; padding: 11px 14px; cursor: pointer; text-align: left; width: 100%; font-family: inherit; }
+.weekpicker__item:hover { background: var(--rose-pale); }
+.weekpicker__item.is-active { background: var(--rose-strong); border-color: var(--rose-strong); }
+.weekpicker__item.is-active .weekpicker__range, .weekpicker__item.is-active .weekpicker__meta { color: white; }
+.weekpicker__range { font-weight: 700; font-size: 13.5px; color: var(--ink); }
+.weekpicker__meta { font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .stat-grid--6 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .region-grid { grid-template-columns: repeat(2, 1fr); }
+  .metric-explain-grid, .result-type-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .stat-grid--6, .stat-grid--3 { grid-template-columns: repeat(2, 1fr); }
+  .region-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Scrollbar ---------- */
+.main__scroll::-webkit-scrollbar, .weekpicker__list::-webkit-scrollbar, .table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.main__scroll::-webkit-scrollbar-thumb, .weekpicker__list::-webkit-scrollbar-thumb { background: var(--rose-light); border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============================================================
+   DATA — tổng hợp từ Data_input & Doanh_số_input (18/05–26/06/2026)
+   ============================================================ */
+const DASHBOARD_DATA = {"generated_note":"Dữ liệu tổng hợp từ Data_input và Doanh_số_input (18/05 - 26/06/2026)","weeks":[{"week_start":"2026-05-25","week_end":"2026-05-31","week_label":"25/05 → 31/05","prev_week_label":null,"metrics":{"week_start":"2026-05-25","week_end":"2026-05-31","week_label":"25/05 → 31/05","chbh":61207,"dhdl":19626,"dhtc":6133,"doanh_so":9451212589.0,"knc":3623,"pct_dat_lich":32.1,"pct_khong_nc":5.9,"vs_prev":null},"groups":{"N":{"label":"Phác đồ (N)","chbh":19954,"dhdl":5247,"dhtc":6133,"doanh_so":9451212589.0,"pct_dat_lich":26.3,"pct_khong_nc":1.6},"Y":{"label":"Mũi lẻ (Y)","chbh":41253,"dhdl":14379,"dhtc":6133,"doanh_so":9451212589.0,"pct_dat_lich":34.9,"pct_khong_nc":8.0}},"diseases":[{"disease":"VIÊM MÀNG NÃO MÔ CẦU NHÓM B","chbh":7414,"dhdl":3589,"dhtc":1513,"doanh_so":2751397000.0,"pct_dat_lich":48.4,"pct_khong_nc":5.7,"pct_chbh_change":null},{"disease":"UNG THƯ DO HPV 9 CHỦNG","chbh":2863,"dhdl":1387,"dhtc":584,"doanh_so":1822039634.0,"pct_dat_lich":48.4,"pct_khong_nc":10.5,"pct_chbh_change":null},{"disease":"BỆNH DO PHẾ CẦU","chbh":6016,"dhdl":2432,"dhtc":755,"doanh_so":1151537620.0,"pct_dat_lich":40.4,"pct_khong_nc":6.2,"pct_chbh_change":null},{"disease":"DẠI","chbh":2579,"dhdl":1459,"dhtc":983,"doanh_so":463821280.0,"pct_dat_lich":56.6,"pct_khong_nc":7.4,"pct_chbh_change":null},{"disease":"NÃO MÔ CẦU ACYW","chbh":4729,"dhdl":1665,"dhtc":255,"doanh_so":454840500.0,"pct_dat_lich":35.2,"pct_khong_nc":9.3,"pct_chbh_change":null},{"disease":"6 TRONG 1","chbh":1905,"dhdl":822,"dhtc":344,"doanh_so":403972500.0,"pct_dat_lich":43.1,"pct_khong_nc":4.5,"pct_chbh_change":null},{"disease":"SỐT XUẤT HUYẾT","chbh":6055,"dhdl":1938,"dhtc":187,"doanh_so":396066600.0,"pct_dat_lich":32.0,"pct_khong_nc":14.1,"pct_chbh_change":null},{"disease":"THỦY ĐẬU","chbh":2328,"dhdl":796,"dhtc":289,"doanh_so":340728800.0,"pct_dat_lich":34.2,"pct_khong_nc":3.5,"pct_chbh_change":null},{"disease":"CÚM","chbh":14443,"dhdl":797,"dhtc":713,"doanh_so":246134915.0,"pct_dat_lich":5.5,"pct_khong_nc":1.2,"pct_chbh_change":null},{"disease":"VIÊM GAN A+B","chbh":1051,"dhdl":430,"dhtc":281,"doanh_so":228845400.0,"pct_dat_lich":40.9,"pct_khong_nc":5.9,"pct_chbh_change":null},{"disease":"SỞI, QUAI BỊ, RUBELLA","chbh":2478,"dhdl":778,"dhtc":391,"doanh_so":211270850.0,"pct_dat_lich":31.4,"pct_khong_nc":4.3,"pct_chbh_change":null},{"disease":"VIÊM NÃO NHẬT BẢN","chbh":1683,"dhdl":529,"dhtc":222,"doanh_so":199082700.0,"pct_dat_lich":31.4,"pct_khong_nc":4.9,"pct_chbh_change":null},{"disease":"ROTA VIRUS","chbh":838,"dhdl":375,"dhtc":168,"doanh_so":135619100.0,"pct_dat_lich":44.7,"pct_khong_nc":5.4,"pct_chbh_change":null},{"disease":"NÃO MÔ CẦU BC","chbh":1291,"dhdl":678,"dhtc":339,"doanh_so":127437600.0,"pct_dat_lich":52.5,"pct_khong_nc":4.3,"pct_chbh_change":null},{"disease":"ZONA THẦN KINH","chbh":312,"dhdl":94,"dhtc":27,"doanh_so":107010400.0,"pct_dat_lich":30.1,"pct_khong_nc":12.8,"pct_chbh_change":null},{"disease":"BẠCH HẦU, HO GÀ, UỐN VÁN","chbh":487,"dhdl":188,"dhtc":106,"doanh_so":84303950.0,"pct_dat_lich":38.6,"pct_khong_nc":8.0,"pct_chbh_change":null},{"disease":"VIÊM GAN A","chbh":787,"dhdl":298,"dhtc":118,"doanh_so":81450000.0,"pct_dat_lich":37.9,"pct_khong_nc":2.2,"pct_chbh_change":null},{"disease":"TẢ","chbh":479,"dhdl":167,"dhtc":174,"doanh_so":49350000.0,"pct_dat_lich":34.9,"pct_khong_nc":3.5,"pct_chbh_change":null},{"disease":"VIÊM GAN B","chbh":276,"dhdl":144,"dhtc":115,"doanh_so":32013400.0,"pct_dat_lich":52.2,"pct_khong_nc":6.5,"pct_chbh_change":null},{"disease":"VIRUS HỢP BÀO HÔ HẤP (RSV)","chbh":774,"dhdl":113,"dhtc":6,"doanh_so":31244000.0,"pct_dat_lich":14.6,"pct_khong_nc":7.5,"pct_chbh_change":null},{"disease":"SỞI, QUAI BỊ, RUBELLA & THỦY ĐẬU","chbh":88,"dhdl":24,"dhtc":11,"doanh_so":28058600.0,"pct_dat_lich":27.3,"pct_khong_nc":4.5,"pct_chbh_change":null},{"disease":"UỐN VÁN","chbh":995,"dhdl":459,"dhtc":170,"doanh_so":25208640.0,"pct_dat_lich":46.1,"pct_khong_nc":8.3,"pct_chbh_change":null},{"disease":"THƯƠNG HÀN","chbh":514,"dhdl":135,"dhtc":61,"doanh_so":24214600.0,"pct_dat_lich":26.3,"pct_khong_nc":3.9,"pct_chbh_change":null},{"disease":"4 TRONG 1","chbh":391,"dhdl":108,"dhtc":28,"doanh_so":17010900.0,"pct_dat_lich":27.6,"pct_khong_nc":7.2,"pct_chbh_change":null},{"disease":"UNG THƯ DO HPV 4 CHỦNG","chbh":41,"dhdl":26,"dhtc":9,"doanh_so":16020000.0,"pct_dat_lich":63.4,"pct_khong_nc":12.2,"pct_chbh_change":null},{"disease":"BẠCH HẦU, UỐN VÁN","chbh":344,"dhdl":187,"dhtc":63,"doanh_so":15230600.0,"pct_dat_lich":54.4,"pct_khong_nc":5.5,"pct_chbh_change":null},{"disease":"SỞI","chbh":16,"dhdl":4,"dhtc":1,"doanh_so":260000.0,"pct_dat_lich":25.0,"pct_khong_nc":6.2,"pct_chbh_change":null},{"disease":"LAO","chbh":30,"dhdl":4,"dhtc":1,"doanh_so":150000.0,"pct_dat_lich":13.3,"pct_khong_nc":16.7,"pct_chbh_change":null}],"regions":[{"region":"Miền Tây","chbh":9514,"dhdl":3758,"dhtc":1541,"doanh_so":2420999515.0,"pct_dat_lich":39.5,"pct_khong_nc":6.7,"pct_chbh_change":null},{"region":"Miền Đông","chbh":7548,"dhdl":2789,"dhtc":790,"doanh_so":1183431230.0,"pct_dat_lich":37.0,"pct_khong_nc":4.8,"pct_chbh_change":null},{"region":"Hồ Chí Minh 2","chbh":7765,"dhdl":2471,"dhtc":864,"doanh_so":1159896500.0,"pct_dat_lich":31.8,"pct_khong_nc":5.2,"pct_chbh_change":null},{"region":"Hà Nội","chbh":11675,"dhdl":3355,"dhtc":649,"doanh_so":1133916680.0,"pct_dat_lich":28.7,"pct_khong_nc":6.5,"pct_chbh_change":null},{"region":"Miền Bắc 2","chbh":7160,"dhdl":2082,"dhtc":564,"doanh_so":1011610860.0,"pct_dat_lich":29.1,"pct_khong_nc":6.4,"pct_chbh_change":null},{"region":"Hồ Chí Minh 1","chbh":6971,"dhdl":2052,"dhtc":689,"doanh_so":927612350.0,"pct_dat_lich":29.4,"pct_khong_nc":6.4,"pct_chbh_change":null},{"region":"Miền Bắc 1","chbh":5012,"dhdl":1582,"dhtc":550,"doanh_so":875512170.0,"pct_dat_lich":31.6,"pct_khong_nc":5.8,"pct_chbh_change":null},{"region":"Miền Trung","chbh":5414,"dhdl":1528,"dhtc":485,"doanh_so":738586264.0,"pct_dat_lich":28.2,"pct_khong_nc":4.9,"pct_chbh_change":null}],"results":[{"result":"Đã Hẹn Thành Công","count":19626,"pct":32.1},{"result":"Không Nghe Máy/Sai SĐT","count":17738,"pct":29.0},{"result":"Chưa xử lí","count":17790,"pct":29.1},{"result":"Không Có Nhu Cầu","count":3623,"pct":5.9},{"result":"Tắt máy","count":2339,"pct":3.8},{"result":"Dời lịch","count":91,"pct":0.1}],"daily_trend":[{"date":"2026-05-25","chbh":11052,"doanh_so":1203836540.0},{"date":"2026-05-26","chbh":9803,"doanh_so":1028998374.0},{"date":"2026-05-27","chbh":9399,"doanh_so":1118023305.0},{"date":"2026-05-28","chbh":7549,"doanh_so":1110981130.0},{"date":"2026-05-29","chbh":7735,"doanh_so":1161537040.0},{"date":"2026-05-30","chbh":7402,"doanh_so":1711487000.0},{"date":"2026-05-31","chbh":8267,"doanh_so":2116349200.0}]},{"week_start":"2026-06-01","week_end":"2026-06-07","week_label":"01/06 → 07/06","prev_week_label":"25/05 → 31/05","metrics":{"week_start":"2026-06-01","week_end":"2026-06-07","week_label":"01/06 → 07/06","chbh":56383,"dhdl":19672,"dhtc":6197,"doanh_so":10051322704.0,"knc":3123,"pct_dat_lich":34.9,"pct_khong_nc":5.5,"vs_prev":{"chbh":-7.9,"dhdl":0.2,"dhtc":1.0,"doanh_so":6.3,"pct_dat_lich":8.7,"pct_khong_nc":-6.8}},"groups":{"N":{"label":"Phác đồ (N)","chbh":17270,"dhdl":4944,"dhtc":6197,"doanh_so":10051322704.0,"pct_dat_lich":28.6,"pct_khong_nc":1.7},"Y":{"label":"Mũi lẻ (Y)","chbh":39113,"dhdl":14728,"dhtc":6197,"doanh_so":10051322704.0,"pct_dat_lich":37.7,"pct_khong_nc":7.2}},"diseases":[{"disease":"VIÊM MÀNG NÃO MÔ CẦU NHÓM B","chbh":5421,"dhdl":2676,"dhtc":1326,"doanh_so":2428521000.0,"pct_dat_lich":49.4,"pct_khong_nc":5.3,"pct_chbh_change":-26.9},{"disease":"UNG THƯ DO HPV 9 CHỦNG","chbh":2414,"dhdl":1287,"dhtc":689,"doanh_so":2215356514.0,"pct_dat_lich":53.3,"pct_khong_nc":9.0,"pct_chbh_change":-15.7},{"disease":"BỆNH DO PHẾ CẦU","chbh":6121,"dhdl":2703,"dhtc":850,"doanh_so":1296177480.0,"pct_dat_lich":44.2,"pct_khong_nc":5.9,"pct_chbh_change":1.7},{"disease":"NÃO MÔ CẦU ACYW","chbh":3870,"dhdl":1472,"dhtc":330,"doanh_so":585387300.0,"pct_dat_lich":38.0,"pct_khong_nc":8.2,"pct_chbh_change":-18.2},{"disease":"DẠI","chbh":2424,"dhdl":1329,"dhtc":910,"doanh_so":439420200.0,"pct_dat_lich":54.8,"pct_khong_nc":9.0,"pct_chbh_change":-6.0},{"disease":"THỦY ĐẬU","chbh":2877,"dhdl":1091,"dhtc":375,"doanh_so":436552300.0,"pct_dat_lich":37.9,"pct_khong_nc":4.0,"pct_chbh_change":23.6},{"disease":"6 TRONG 1","chbh":2235,"dhdl":975,"dhtc":377,"doanh_so":410826850.0,"pct_dat_lich":43.6,"pct_khong_nc":3.6,"pct_chbh_change":17.3},{"disease":"SỐT XUẤT HUYẾT","chbh":4843,"dhdl":1706,"dhtc":205,"doanh_so":391731200.0,"pct_dat_lich":35.2,"pct_khong_nc":13.7,"pct_chbh_change":-20.0},{"disease":"CÚM","chbh":12796,"dhdl":1055,"dhtc":786,"doanh_so":273988440.0,"pct_dat_lich":8.2,"pct_khong_nc":1.2,"pct_chbh_change":-11.4},{"disease":"VIÊM GAN A+B","chbh":1117,"dhdl":569,"dhtc":304,"doanh_so":254398900.0,"pct_dat_lich":50.9,"pct_khong_nc":3.6,"pct_chbh_change":6.3},{"disease":"SỞI, QUAI BỊ, RUBELLA","chbh":2906,"dhdl":994,"dhtc":441,"doanh_so":240176850.0,"pct_dat_lich":34.2,"pct_khong_nc":5.0,"pct_chbh_change":17.3},{"disease":"VIÊM NÃO NHẬT BẢN","chbh":1868,"dhdl":656,"dhtc":242,"doanh_so":218254250.0,"pct_dat_lich":35.1,"pct_khong_nc":3.5,"pct_chbh_change":11.0},{"disease":"ZONA THẦN KINH","chbh":269,"dhdl":112,"dhtc":31,"doanh_so":140142000.0,"pct_dat_lich":41.6,"pct_khong_nc":12.3,"pct_chbh_change":-13.8},{"disease":"ROTA VIRUS","chbh":1025,"dhdl":487,"dhtc":154,"doanh_so":125614950.0,"pct_dat_lich":47.5,"pct_khong_nc":3.7,"pct_chbh_change":22.3},{"disease":"NÃO MÔ CẦU BC","chbh":748,"dhdl":409,"dhtc":299,"doanh_so":111384400.0,"pct_dat_lich":54.7,"pct_khong_nc":3.3,"pct_chbh_change":-42.1},{"disease":"VIÊM GAN A","chbh":819,"dhdl":324,"dhtc":154,"doanh_so":106811000.0,"pct_dat_lich":39.6,"pct_khong_nc":2.7,"pct_chbh_change":4.1},{"disease":"BẠCH HẦU, HO GÀ, UỐN VÁN","chbh":573,"dhdl":269,"dhtc":107,"doanh_so":88126050.0,"pct_dat_lich":46.9,"pct_khong_nc":9.9,"pct_chbh_change":17.7},{"disease":"VIRUS HỢP BÀO HÔ HẤP (RSV)","chbh":661,"dhdl":113,"dhtc":13,"doanh_so":67998500.0,"pct_dat_lich":17.1,"pct_khong_nc":8.8,"pct_chbh_change":-14.6},{"disease":"TẢ","chbh":534,"dhdl":208,"dhtc":190,"doanh_so":52017200.0,"pct_dat_lich":39.0,"pct_khong_nc":4.9,"pct_chbh_change":11.5},{"disease":"THƯƠNG HÀN","chbh":464,"dhdl":138,"dhtc":88,"doanh_so":34980500.0,"pct_dat_lich":29.7,"pct_khong_nc":4.1,"pct_chbh_change":-9.7},{"disease":"UNG THƯ DO HPV 4 CHỦNG","chbh":35,"dhdl":26,"dhtc":18,"doanh_so":31773000.0,"pct_dat_lich":74.3,"pct_khong_nc":2.9,"pct_chbh_change":-14.6},{"disease":"VIÊM GAN B","chbh":384,"dhdl":215,"dhtc":106,"doanh_so":30150050.0,"pct_dat_lich":56.0,"pct_khong_nc":5.7,"pct_chbh_change":39.1},{"disease":"UỐN VÁN","chbh":1127,"dhdl":539,"dhtc":165,"doanh_so":24313920.0,"pct_dat_lich":47.8,"pct_khong_nc":9.1,"pct_chbh_change":13.3},{"disease":"BẠCH HẦU, UỐN VÁN","chbh":361,"dhdl":193,"dhtc":80,"doanh_so":19450200.0,"pct_dat_lich":53.5,"pct_khong_nc":5.0,"pct_chbh_change":4.9},{"disease":"4 TRONG 1","chbh":385,"dhdl":97,"dhtc":25,"doanh_so":15012150.0,"pct_dat_lich":25.2,"pct_khong_nc":7.5,"pct_chbh_change":-1.5},{"disease":"SỞI, QUAI BỊ, RUBELLA & THỦY ĐẬU","chbh":53,"dhdl":21,"dhtc":4,"doanh_so":9321000.0,"pct_dat_lich":39.6,"pct_khong_nc":9.4,"pct_chbh_change":-39.8},{"disease":"SỞI","chbh":21,"dhdl":5,"dhtc":2,"doanh_so":520000.0,"pct_dat_lich":23.8,"pct_khong_nc":4.8,"pct_chbh_change":31.2},{"disease":"LAO","chbh":32,"dhdl":3,"dhtc":0,"doanh_so":0.0,"pct_dat_lich":9.4,"pct_khong_nc":9.4,"pct_chbh_change":6.7}],"regions":[{"region":"Miền Tây","chbh":7699,"dhdl":3180,"dhtc":1283,"doanh_so":2004801540.0,"pct_dat_lich":41.3,"pct_khong_nc":5.3,"pct_chbh_change":-19.1},{"region":"Miền Đông","chbh":6150,"dhdl":2378,"dhtc":898,"doanh_so":1464985660.0,"pct_dat_lich":38.7,"pct_khong_nc":5.0,"pct_chbh_change":-18.5},{"region":"Hà Nội","chbh":11563,"dhdl":3733,"dhtc":760,"doanh_so":1364675154.0,"pct_dat_lich":32.3,"pct_khong_nc":6.3,"pct_chbh_change":-1.0},{"region":"Miền Bắc 2","chbh":7020,"dhdl":2201,"dhtc":642,"doanh_so":1264838800.0,"pct_dat_lich":31.4,"pct_khong_nc":5.6,"pct_chbh_change":-2.0},{"region":"Hồ Chí Minh 2","chbh":7339,"dhdl":2567,"dhtc":827,"doanh_so":1197968920.0,"pct_dat_lich":35.0,"pct_khong_nc":5.8,"pct_chbh_change":-5.5},{"region":"Hồ Chí Minh 1","chbh":6664,"dhdl":2258,"dhtc":698,"doanh_so":954626760.0,"pct_dat_lich":33.9,"pct_khong_nc":6.1,"pct_chbh_change":-4.4},{"region":"Miền Bắc 1","chbh":4574,"dhdl":1570,"dhtc":549,"doanh_so":928229890.0,"pct_dat_lich":34.3,"pct_khong_nc":4.1,"pct_chbh_change":-8.7},{"region":"Miền Trung","chbh":5268,"dhdl":1779,"dhtc":540,"doanh_so":871195980.0,"pct_dat_lich":33.8,"pct_khong_nc":5.1,"pct_chbh_change":-2.7}],"results":[{"result":"Đã Hẹn Thành Công","count":19672,"pct":34.9},{"result":"Không Nghe Máy/Sai SĐT","count":17310,"pct":30.7},{"result":"Chưa xử lí","count":13844,"pct":24.6},{"result":"Không Có Nhu Cầu","count":3123,"pct":5.5},{"result":"Tắt máy","count":2317,"pct":4.1},{"result":"Dời lịch","count":117,"pct":0.2}],"daily_trend":[{"date":"2026-06-01","chbh":8049,"doanh_so":1527721920.0},{"date":"2026-06-02","chbh":8756,"doanh_so":1203585420.0},{"date":"2026-06-03","chbh":8094,"doanh_so":1156383150.0},{"date":"2026-06-04","chbh":7353,"doanh_so":1193244704.0},{"date":"2026-06-05","chbh":9383,"doanh_so":1139584660.0},{"date":"2026-06-06","chbh":7315,"doanh_so":1687148370.0},{"date":"2026-06-07","chbh":7433,"doanh_so":2143654480.0}]},{"week_start":"2026-06-08","week_end":"2026-06-14","week_label":"08/06 → 14/06","prev_week_label":"01/06 → 07/06","metrics":{"week_start":"2026-06-08","week_end":"2026-06-14","week_label":"08/06 → 14/06","chbh":58267,"dhdl":19257,"dhtc":6094,"doanh_so":9808312610.0,"knc":3290,"pct_dat_lich":33.0,"pct_khong_nc":5.6,"vs_prev":{"chbh":3.3,"dhdl":-2.1,"dhtc":-1.7,"doanh_so":-2.4,"pct_dat_lich":-5.4,"pct_khong_nc":1.8}},"groups":{"N":{"label":"Phác đồ (N)","chbh":14852,"dhdl":3660,"dhtc":6094,"doanh_so":9808312610.0,"pct_dat_lich":24.6,"pct_khong_nc":1.6},"Y":{"label":"Mũi lẻ (Y)","chbh":43415,"dhdl":15597,"dhtc":6094,"doanh_so":9808312610.0,"pct_dat_lich":35.9,"pct_khong_nc":7.0}},"diseases":[{"disease":"UNG THƯ DO HPV 9 CHỦNG","chbh":2291,"dhdl":1109,"dhtc":725,"doanh_so":2275518300.0,"pct_dat_lich":48.4,"pct_khong_nc":10.3,"pct_chbh_change":-5.1},{"disease":"VIÊM MÀNG NÃO MÔ CẦU NHÓM B","chbh":5134,"dhdl":2328,"dhtc":1070,"doanh_so":1938946300.0,"pct_dat_lich":45.3,"pct_khong_nc":5.4,"pct_chbh_change":-5.3},{"disease":"BỆNH DO PHẾ CẦU","chbh":6035,"dhdl":2516,"dhtc":894,"doanh_so":1421263080.0,"pct_dat_lich":41.7,"pct_khong_nc":6.2,"pct_chbh_change":-1.4},{"disease":"NÃO MÔ CẦU ACYW","chbh":4899,"dhdl":1769,"dhtc":330,"doanh_so":616754200.0,"pct_dat_lich":36.1,"pct_khong_nc":8.1,"pct_chbh_change":26.6},{"disease":"6 TRONG 1","chbh":2118,"dhdl":867,"dhtc":406,"doanh_so":474271300.0,"pct_dat_lich":40.9,"pct_khong_nc":4.4,"pct_chbh_change":-5.2},{"disease":"THỦY ĐẬU","chbh":2843,"dhdl":1040,"dhtc":413,"doanh_so":472431000.0,"pct_dat_lich":36.6,"pct_khong_nc":3.4,"pct_chbh_change":-1.2},{"disease":"DẠI","chbh":2376,"dhdl":1333,"dhtc":876,"doanh_so":425739740.0,"pct_dat_lich":56.1,"pct_khong_nc":8.4,"pct_chbh_change":-2.0},{"disease":"CÚM","chbh":12666,"dhdl":1048,"dhtc":885,"doanh_so":303759240.0,"pct_dat_lich":8.3,"pct_khong_nc":1.3,"pct_chbh_change":-1.0},{"disease":"SỐT XUẤT HUYẾT","chbh":5754,"dhdl":1840,"dhtc":150,"doanh_so":294027200.0,"pct_dat_lich":32.0,"pct_khong_nc":13.1,"pct_chbh_change":18.8},{"disease":"VIÊM GAN A+B","chbh":1220,"dhdl":542,"dhtc":311,"doanh_so":259668000.0,"pct_dat_lich":44.4,"pct_khong_nc":5.2,"pct_chbh_change":9.2},{"disease":"SỞI, QUAI BỊ, RUBELLA","chbh":3017,"dhdl":1000,"dhtc":454,"doanh_so":257466000.0,"pct_dat_lich":33.1,"pct_khong_nc":4.0,"pct_chbh_change":3.8},{"disease":"VIÊM NÃO NHẬT BẢN","chbh":1974,"dhdl":680,"dhtc":253,"doanh_so":230466300.0,"pct_dat_lich":34.4,"pct_khong_nc":4.2,"pct_chbh_change":5.7},{"disease":"ZONA THẦN KINH","chbh":335,"dhdl":105,"dhtc":36,"doanh_so":146935600.0,"pct_dat_lich":31.3,"pct_khong_nc":11.3,"pct_chbh_change":24.5},{"disease":"ROTA VIRUS","chbh":978,"dhdl":415,"dhtc":170,"doanh_so":143526150.0,"pct_dat_lich":42.4,"pct_khong_nc":5.6,"pct_chbh_change":-4.6},{"disease":"NÃO MÔ CẦU BC","chbh":971,"dhdl":577,"dhtc":236,"doanh_so":90400700.0,"pct_dat_lich":59.4,"pct_khong_nc":2.9,"pct_chbh_change":29.8},{"disease":"BẠCH HẦU, HO GÀ, UỐN VÁN","chbh":520,"dhdl":233,"dhtc":116,"doanh_so":90324750.0,"pct_dat_lich":44.8,"pct_khong_nc":7.5,"pct_chbh_change":-9.2},{"disease":"VIÊM GAN A","chbh":898,"dhdl":322,"dhtc":137,"doanh_so":90017500.0,"pct_dat_lich":35.9,"pct_khong_nc":2.3,"pct_chbh_change":9.6},{"disease":"TẢ","chbh":517,"dhdl":194,"dhtc":201,"doanh_so":59565600.0,"pct_dat_lich":37.5,"pct_khong_nc":2.9,"pct_chbh_change":-3.2},{"disease":"VIÊM GAN B","chbh":379,"dhdl":190,"dhtc":153,"doanh_so":41023250.0,"pct_dat_lich":50.1,"pct_khong_nc":6.3,"pct_chbh_change":-1.3},{"disease":"THƯƠNG HÀN","chbh":513,"dhdl":138,"dhtc":98,"doanh_so":39380500.0,"pct_dat_lich":26.9,"pct_khong_nc":4.9,"pct_chbh_change":10.6},{"disease":"UỐN VÁN","chbh":1202,"dhdl":578,"dhtc":203,"doanh_so":30840400.0,"pct_dat_lich":48.1,"pct_khong_nc":5.6,"pct_chbh_change":6.7},{"disease":"UNG THƯ DO HPV 4 CHỦNG","chbh":18,"dhdl":13,"dhtc":15,"doanh_so":28551200.0,"pct_dat_lich":72.2,"pct_khong_nc":5.6,"pct_chbh_change":-48.6},{"disease":"VIRUS HỢP BÀO HÔ HẤP (RSV)","chbh":728,"dhdl":105,"dhtc":5,"doanh_so":25359000.0,"pct_dat_lich":14.4,"pct_khong_nc":9.6,"pct_chbh_change":10.1},{"disease":"BẠCH HẦU, UỐN VÁN","chbh":378,"dhdl":185,"dhtc":77,"doanh_so":19962800.0,"pct_dat_lich":48.9,"pct_khong_nc":3.7,"pct_chbh_change":4.7},{"disease":"SỞI, QUAI BỊ, RUBELLA & THỦY ĐẬU","chbh":57,"dhdl":15,"dhtc":6,"doanh_so":13623000.0,"pct_dat_lich":26.3,"pct_khong_nc":12.3,"pct_chbh_change":7.5},{"disease":"4 TRONG 1","chbh":406,"dhdl":109,"dhtc":22,"doanh_so":13370100.0,"pct_dat_lich":26.8,"pct_khong_nc":4.4,"pct_chbh_change":5.5},{"disease":"SỞI","chbh":22,"dhdl":4,"dhtc":1,"doanh_so":260000.0,"pct_dat_lich":18.2,"pct_khong_nc":0.0,"pct_chbh_change":4.8},{"disease":"LAO","chbh":18,"dhdl":2,"dhtc":1,"doanh_so":80000.0,"pct_dat_lich":11.1,"pct_khong_nc":16.7,"pct_chbh_change":-43.8}],"regions":[{"region":"Miền Tây","chbh":8030,"dhdl":3081,"dhtc":1123,"doanh_so":1861856780.0,"pct_dat_lich":38.4,"pct_khong_nc":5.3,"pct_chbh_change":4.3},{"region":"Hà Nội","chbh":11975,"dhdl":3517,"dhtc":822,"doanh_so":1527144360.0,"pct_dat_lich":29.4,"pct_khong_nc":6.4,"pct_chbh_change":3.6},{"region":"Miền Đông","chbh":7029,"dhdl":2553,"dhtc":824,"doanh_so":1300355920.0,"pct_dat_lich":36.3,"pct_khong_nc":5.2,"pct_chbh_change":14.3},{"region":"Miền Bắc 2","chbh":7368,"dhdl":2256,"dhtc":683,"doanh_so":1230283110.0,"pct_dat_lich":30.6,"pct_khong_nc":6.3,"pct_chbh_change":5.0},{"region":"Hồ Chí Minh 2","chbh":7387,"dhdl":2489,"dhtc":869,"doanh_so":1183689530.0,"pct_dat_lich":33.7,"pct_khong_nc":5.5,"pct_chbh_change":0.7},{"region":"Hồ Chí Minh 1","chbh":6281,"dhdl":2057,"dhtc":706,"doanh_so":1005718840.0,"pct_dat_lich":32.7,"pct_khong_nc":5.4,"pct_chbh_change":-5.7},{"region":"Miền Bắc 1","chbh":4905,"dhdl":1615,"dhtc":525,"doanh_so":897405060.0,"pct_dat_lich":32.9,"pct_khong_nc":5.4,"pct_chbh_change":7.2},{"region":"Miền Trung","chbh":5181,"dhdl":1679,"dhtc":542,"doanh_so":801859010.0,"pct_dat_lich":32.4,"pct_khong_nc":5.0,"pct_chbh_change":-1.7}],"results":[{"result":"Đã Hẹn Thành Công","count":19257,"pct":33.0},{"result":"Không Nghe Máy/Sai SĐT","count":17812,"pct":30.6},{"result":"Chưa xử lí","count":15266,"pct":26.2},{"result":"Không Có Nhu Cầu","count":3290,"pct":5.6},{"result":"Tắt máy","count":2541,"pct":4.4},{"result":"Dời lịch","count":101,"pct":0.2}],"daily_trend":[{"date":"2026-06-08","chbh":6701,"doanh_so":1154558710.0},{"date":"2026-06-09","chbh":8403,"doanh_so":1230532940.0},{"date":"2026-06-10","chbh":10660,"doanh_so":1186336890.0},{"date":"2026-06-11","chbh":8556,"doanh_so":1190651360.0},{"date":"2026-06-12","chbh":8539,"doanh_so":1160229230.0},{"date":"2026-06-13","chbh":7670,"doanh_so":1735020750.0},{"date":"2026-06-14","chbh":7738,"doanh_so":2150982730.0}]},{"week_start":"2026-06-15","week_end":"2026-06-21","week_label":"15/06 → 21/06","prev_week_label":"08/06 → 14/06","metrics":{"week_start":"2026-06-15","week_end":"2026-06-21","week_label":"15/06 → 21/06","chbh":57778,"dhdl":19478,"dhtc":5746,"doanh_so":8930617044.0,"knc":3245,"pct_dat_lich":33.7,"pct_khong_nc":5.6,"vs_prev":{"chbh":-0.8,"dhdl":1.1,"dhtc":-5.7,"doanh_so":-8.9,"pct_dat_lich":2.1,"pct_khong_nc":0.0}},"groups":{"N":{"label":"Phác đồ (N)","chbh":14208,"dhdl":3875,"dhtc":5746,"doanh_so":8930617044.0,"pct_dat_lich":27.3,"pct_khong_nc":1.7},"Y":{"label":"Mũi lẻ (Y)","chbh":43570,"dhdl":15603,"dhtc":5746,"doanh_so":8930617044.0,"pct_dat_lich":35.8,"pct_khong_nc":6.9}},"diseases":[{"disease":"UNG THƯ DO HPV 9 CHỦNG","chbh":2520,"dhdl":1316,"dhtc":568,"doanh_so":1807430484.0,"pct_dat_lich":52.2,"pct_khong_nc":10.1,"pct_chbh_change":10.0},{"disease":"VIÊM MÀNG NÃO MÔ CẦU NHÓM B","chbh":4728,"dhdl":2018,"dhtc":842,"doanh_so":1573132900.0,"pct_dat_lich":42.7,"pct_khong_nc":5.1,"pct_chbh_change":-7.9},{"disease":"BỆNH DO PHẾ CẦU","chbh":6205,"dhdl":2540,"dhtc":848,"doanh_so":1357688020.0,"pct_dat_lich":40.9,"pct_khong_nc":6.4,"pct_chbh_change":2.8},{"disease":"NÃO MÔ CẦU ACYW","chbh":4681,"dhdl":1649,"dhtc":315,"doanh_so":564566500.0,"pct_dat_lich":35.2,"pct_khong_nc":6.8,"pct_chbh_change":-4.4},{"disease":"THỦY ĐẬU","chbh":2743,"dhdl":1056,"dhtc":454,"doanh_so":529711400.0,"pct_dat_lich":38.5,"pct_khong_nc":3.9,"pct_chbh_change":-3.5},{"disease":"DẠI","chbh":2499,"dhdl":1373,"dhtc":928,"doanh_so":450522480.0,"pct_dat_lich":54.9,"pct_khong_nc":9.2,"pct_chbh_change":5.2},{"disease":"6 TRONG 1","chbh":2123,"dhdl":900,"dhtc":346,"doanh_so":399045550.0,"pct_dat_lich":42.4,"pct_khong_nc":3.3,"pct_chbh_change":0.2},{"disease":"SỐT XUẤT HUYẾT","chbh":5909,"dhdl":1836,"dhtc":172,"doanh_so":329556000.0,"pct_dat_lich":31.1,"pct_khong_nc":13.0,"pct_chbh_change":2.7},{"disease":"CÚM","chbh":12580,"dhdl":1556,"dhtc":758,"doanh_so":272271580.0,"pct_dat_lich":12.4,"pct_khong_nc":1.7,"pct_chbh_change":-0.7},{"disease":"SỞI, QUAI BỊ, RUBELLA","chbh":2856,"dhdl":1018,"dhtc":477,"doanh_so":258125000.0,"pct_dat_lich":35.6,"pct_khong_nc":4.8,"pct_chbh_change":-5.3},{"disease":"VIÊM GAN A+B","chbh":1324,"dhdl":593,"dhtc":312,"doanh_so":252219800.0,"pct_dat_lich":44.8,"pct_khong_nc":4.9,"pct_chbh_change":8.5},{"disease":"VIÊM NÃO NHẬT BẢN","chbh":1972,"dhdl":691,"dhtc":264,"doanh_so":242606000.0,"pct_dat_lich":35.0,"pct_khong_nc":3.5,"pct_chbh_change":-0.1},{"disease":"ZONA THẦN KINH","chbh":344,"dhdl":100,"dhtc":35,"doanh_so":138596400.0,"pct_dat_lich":29.1,"pct_khong_nc":12.2,"pct_chbh_change":2.7},{"disease":"ROTA VIRUS","chbh":975,"dhdl":402,"dhtc":160,"doanh_so":134427150.0,"pct_dat_lich":41.2,"pct_khong_nc":3.5,"pct_chbh_change":-0.3},{"disease":"NÃO MÔ CẦU BC","chbh":676,"dhdl":357,"dhtc":311,"doanh_so":117530000.0,"pct_dat_lich":52.8,"pct_khong_nc":2.2,"pct_chbh_change":-30.4},{"disease":"BẠCH HẦU, HO GÀ, UỐN VÁN","chbh":490,"dhdl":208,"dhtc":134,"doanh_so":108516650.0,"pct_dat_lich":42.4,"pct_khong_nc":6.7,"pct_chbh_change":-5.8},{"disease":"VIÊM GAN A","chbh":899,"dhdl":334,"dhtc":156,"doanh_so":103605500.0,"pct_dat_lich":37.2,"pct_khong_nc":1.8,"pct_chbh_change":0.1},{"disease":"VIRUS HỢP BÀO HÔ HẤP (RSV)","chbh":820,"dhdl":143,"dhtc":16,"doanh_so":76612000.0,"pct_dat_lich":17.4,"pct_khong_nc":6.5,"pct_chbh_change":12.6},{"disease":"TẢ","chbh":489,"dhdl":176,"dhtc":159,"doanh_so":47228400.0,"pct_dat_lich":36.0,"pct_khong_nc":3.7,"pct_chbh_change":-5.4},{"disease":"THƯƠNG HÀN","chbh":540,"dhdl":139,"dhtc":88,"doanh_so":34837700.0,"pct_dat_lich":25.7,"pct_khong_nc":3.5,"pct_chbh_change":5.3},{"disease":"VIÊM GAN B","chbh":332,"dhdl":168,"dhtc":120,"doanh_so":31240500.0,"pct_dat_lich":50.6,"pct_khong_nc":5.7,"pct_chbh_change":-12.4},{"disease":"UỐN VÁN","chbh":1129,"dhdl":535,"dhtc":188,"doanh_so":30266080.0,"pct_dat_lich":47.4,"pct_khong_nc":6.8,"pct_chbh_change":-6.1},{"disease":"UNG THƯ DO HPV 4 CHỦNG","chbh":30,"dhdl":17,"dhtc":16,"doanh_so":28426600.0,"pct_dat_lich":56.7,"pct_khong_nc":13.3,"pct_chbh_change":66.7},{"disease":"BẠCH HẦU, UỐN VÁN","chbh":378,"dhdl":186,"dhtc":72,"doanh_so":17021400.0,"pct_dat_lich":49.2,"pct_khong_nc":3.2,"pct_chbh_change":0.0},{"disease":"4 TRONG 1","chbh":414,"dhdl":126,"dhtc":24,"doanh_so":14224950.0,"pct_dat_lich":30.4,"pct_khong_nc":4.8,"pct_chbh_change":2.0},{"disease":"SỞI, QUAI BỊ, RUBELLA & THỦY ĐẬU","chbh":73,"dhdl":29,"dhtc":1,"doanh_so":2390000.0,"pct_dat_lich":39.7,"pct_khong_nc":11.0,"pct_chbh_change":28.1},{"disease":"SỞI","chbh":20,"dhdl":7,"dhtc":5,"doanh_so":1347000.0,"pct_dat_lich":35.0,"pct_khong_nc":0.0,"pct_chbh_change":-9.1},{"disease":"LAO","chbh":28,"dhdl":4,"dhtc":1,"doanh_so":150000.0,"pct_dat_lich":14.3,"pct_khong_nc":14.3,"pct_chbh_change":55.6},{"disease":"SỞI, RUBELLA","chbh":1,"dhdl":1,"dhtc":0,"doanh_so":0.0,"pct_dat_lich":100.0,"pct_khong_nc":0.0,"pct_chbh_change":null}],"regions":[{"region":"Miền Tây","chbh":7648,"dhdl":2911,"dhtc":1133,"doanh_so":1741795170.0,"pct_dat_lich":38.1,"pct_khong_nc":5.1,"pct_chbh_change":-4.8},{"region":"Hà Nội","chbh":12607,"dhdl":3722,"dhtc":800,"doanh_so":1458735194.0,"pct_dat_lich":29.5,"pct_khong_nc":6.5,"pct_chbh_change":5.3},{"region":"Miền Bắc 2","chbh":7424,"dhdl":2281,"dhtc":618,"doanh_so":1191514520.0,"pct_dat_lich":30.7,"pct_khong_nc":5.7,"pct_chbh_change":0.8},{"region":"Hồ Chí Minh 2","chbh":7043,"dhdl":2488,"dhtc":801,"doanh_so":1054906740.0,"pct_dat_lich":35.3,"pct_khong_nc":5.2,"pct_chbh_change":-4.7},{"region":"Miền Đông","chbh":6234,"dhdl":2302,"dhtc":763,"doanh_so":1051372740.0,"pct_dat_lich":36.9,"pct_khong_nc":5.0,"pct_chbh_change":-11.3},{"region":"Hồ Chí Minh 1","chbh":6149,"dhdl":2186,"dhtc":636,"doanh_so":839675230.0,"pct_dat_lich":35.6,"pct_khong_nc":6.5,"pct_chbh_change":-2.1},{"region":"Miền Bắc 1","chbh":5133,"dhdl":1750,"dhtc":493,"doanh_so":833847510.0,"pct_dat_lich":34.1,"pct_khong_nc":4.8,"pct_chbh_change":4.6},{"region":"Miền Trung","chbh":5490,"dhdl":1830,"dhtc":502,"doanh_so":758769940.0,"pct_dat_lich":33.3,"pct_khong_nc":5.1,"pct_chbh_change":6.0}],"results":[{"result":"Đã Hẹn Thành Công","count":19478,"pct":33.7},{"result":"Không Nghe Máy/Sai SĐT","count":19222,"pct":33.3},{"result":"Chưa xử lí","count":13272,"pct":23.0},{"result":"Không Có Nhu Cầu","count":3245,"pct":5.6},{"result":"Tắt máy","count":2470,"pct":4.3},{"result":"Dời lịch","count":91,"pct":0.2}],"daily_trend":[{"date":"2026-06-15","chbh":8495,"doanh_so":1146388640.0},{"date":"2026-06-16","chbh":8542,"doanh_so":1199020570.0},{"date":"2026-06-17","chbh":9064,"doanh_so":1020143270.0},{"date":"2026-06-18","chbh":7774,"doanh_so":1030997920.0},{"date":"2026-06-19","chbh":8285,"doanh_so":971842540.0},{"date":"2026-06-20","chbh":7710,"doanh_so":1575758694.0},{"date":"2026-06-21","chbh":7908,"doanh_so":1986465410.0}]},{"week_start":"2026-06-22","week_end":"2026-06-28","week_label":"22/06 → 28/06","prev_week_label":"15/06 → 21/06","metrics":{"week_start":"2026-06-22","week_end":"2026-06-28","week_label":"22/06 → 28/06","chbh":46875,"dhdl":15044,"dhtc":3467,"doanh_so":5196274820.0,"knc":2403,"pct_dat_lich":32.1,"pct_khong_nc":5.1,"vs_prev":{"chbh":-18.9,"dhdl":-22.8,"dhtc":-39.7,"doanh_so":-41.8,"pct_dat_lich":-4.7,"pct_khong_nc":-8.9}},"groups":{"N":{"label":"Phác đồ (N)","chbh":11511,"dhdl":3294,"dhtc":3467,"doanh_so":5196274820.0,"pct_dat_lich":28.6,"pct_khong_nc":1.6},"Y":{"label":"Mũi lẻ (Y)","chbh":35364,"dhdl":11750,"dhtc":3467,"doanh_so":5196274820.0,"pct_dat_lich":33.2,"pct_khong_nc":6.3}},"diseases":[{"disease":"UNG THƯ DO HPV 9 CHỦNG","chbh":2334,"dhdl":1111,"dhtc":398,"doanh_so":1276010700.0,"pct_dat_lich":47.6,"pct_khong_nc":8.7,"pct_chbh_change":-7.4},{"disease":"VIÊM MÀNG NÃO MÔ CẦU NHÓM B","chbh":3735,"dhdl":1415,"dhtc":437,"doanh_so":826193000.0,"pct_dat_lich":37.9,"pct_khong_nc":4.3,"pct_chbh_change":-21.0},{"disease":"BỆNH DO PHẾ CẦU","chbh":4950,"dhdl":1820,"dhtc":472,"doanh_so":721730660.0,"pct_dat_lich":36.8,"pct_khong_nc":5.6,"pct_chbh_change":-20.2},{"disease":"NÃO MÔ CẦU ACYW","chbh":3634,"dhdl":1050,"dhtc":184,"doanh_so":329291400.0,"pct_dat_lich":28.9,"pct_khong_nc":6.4,"pct_chbh_change":-22.4},{"disease":"DẠI","chbh":1794,"dhdl":1017,"dhtc":680,"doanh_so":328583300.0,"pct_dat_lich":56.7,"pct_khong_nc":7.6,"pct_chbh_change":-28.2},{"disease":"THỦY ĐẬU","chbh":2194,"dhdl":796,"dhtc":219,"doanh_so":255589600.0,"pct_dat_lich":36.3,"pct_khong_nc":3.3,"pct_chbh_change":-20.0},{"disease":"6 TRONG 1","chbh":1582,"dhdl":639,"dhtc":219,"doanh_so":249436700.0,"pct_dat_lich":40.4,"pct_khong_nc":3.2,"pct_chbh_change":-25.5},{"disease":"CÚM","chbh":10142,"dhdl":1515,"dhtc":506,"doanh_so":177605270.0,"pct_dat_lich":14.9,"pct_khong_nc":1.6,"pct_chbh_change":-19.4},{"disease":"SỐT XUẤT HUYẾT","chbh":4720,"dhdl":1379,"dhtc":75,"doanh_so":157478000.0,"pct_dat_lich":29.2,"pct_khong_nc":11.9,"pct_chbh_change":-20.1},{"disease":"VIÊM GAN A+B","chbh":1181,"dhdl":523,"dhtc":195,"doanh_so":156856050.0,"pct_dat_lich":44.3,"pct_khong_nc":6.9,"pct_chbh_change":-10.8},{"disease":"ZONA THẦN KINH","chbh":270,"dhdl":83,"dhtc":27,"doanh_so":114084800.0,"pct_dat_lich":30.7,"pct_khong_nc":8.9,"pct_chbh_change":-21.5},{"disease":"VIÊM NÃO NHẬT BẢN","chbh":1546,"dhdl":496,"dhtc":127,"doanh_so":110703550.0,"pct_dat_lich":32.1,"pct_khong_nc":2.8,"pct_chbh_change":-21.6},{"disease":"SỞI, QUAI BỊ, RUBELLA","chbh":2430,"dhdl":807,"dhtc":204,"doanh_so":108654550.0,"pct_dat_lich":33.2,"pct_khong_nc":4.8,"pct_chbh_change":-14.9},{"disease":"ROTA VIRUS","chbh":719,"dhdl":291,"dhtc":95,"doanh_so":78316250.0,"pct_dat_lich":40.5,"pct_khong_nc":3.6,"pct_chbh_change":-26.3},{"disease":"BẠCH HẦU, HO GÀ, UỐN VÁN","chbh":452,"dhdl":190,"dhtc":78,"doanh_so":63529100.0,"pct_dat_lich":42.0,"pct_khong_nc":6.4,"pct_chbh_change":-7.8},{"disease":"VIÊM GAN A","chbh":800,"dhdl":279,"dhtc":71,"doanh_so":53470000.0,"pct_dat_lich":34.9,"pct_khong_nc":1.9,"pct_chbh_change":-11.0},{"disease":"NÃO MÔ CẦU BC","chbh":573,"dhdl":265,"dhtc":123,"doanh_so":46920400.0,"pct_dat_lich":46.2,"pct_khong_nc":1.7,"pct_chbh_change":-15.2},{"disease":"TẢ","chbh":525,"dhdl":185,"dhtc":100,"doanh_so":27961200.0,"pct_dat_lich":35.2,"pct_khong_nc":3.0,"pct_chbh_change":7.4},{"disease":"UỐN VÁN","chbh":956,"dhdl":450,"dhtc":144,"doanh_so":22395040.0,"pct_dat_lich":47.1,"pct_khong_nc":5.5,"pct_chbh_change":-15.3},{"disease":"VIRUS HỢP BÀO HÔ HẤP (RSV)","chbh":729,"dhdl":137,"dhtc":4,"doanh_so":21239500.0,"pct_dat_lich":18.8,"pct_khong_nc":7.4,"pct_chbh_change":-11.1},{"disease":"VIÊM GAN B","chbh":319,"dhdl":165,"dhtc":71,"doanh_so":18332500.0,"pct_dat_lich":51.7,"pct_khong_nc":4.7,"pct_chbh_change":-3.9},{"disease":"THƯƠNG HÀN","chbh":509,"dhdl":128,"dhtc":40,"doanh_so":16186800.0,"pct_dat_lich":25.1,"pct_khong_nc":4.1,"pct_chbh_change":-5.7},{"disease":"4 TRONG 1","chbh":373,"dhdl":113,"dhtc":18,"doanh_so":10830150.0,"pct_dat_lich":30.3,"pct_khong_nc":5.6,"pct_chbh_change":-9.9},{"disease":"BẠCH HẦU, UỐN VÁN","chbh":296,"dhdl":150,"dhtc":46,"doanh_so":10736000.0,"pct_dat_lich":50.7,"pct_khong_nc":3.7,"pct_chbh_change":-21.7},{"disease":"UNG THƯ DO HPV 4 CHỦNG","chbh":33,"dhdl":16,"dhtc":5,"doanh_so":10502000.0,"pct_dat_lich":48.5,"pct_khong_nc":6.1,"pct_chbh_change":10.0},{"disease":"SỞI, QUAI BỊ, RUBELLA & THỦY ĐẬU","chbh":48,"dhdl":15,"dhtc":2,"doanh_so":4780000.0,"pct_dat_lich":31.2,"pct_khong_nc":16.7,"pct_chbh_change":-34.2},{"disease":"SỞI","chbh":9,"dhdl":3,"dhtc":1,"doanh_so":260000.0,"pct_dat_lich":33.3,"pct_khong_nc":0.0,"pct_chbh_change":-55.0},{"disease":"LAO","chbh":22,"dhdl":6,"dhtc":0,"doanh_so":0.0,"pct_dat_lich":27.3,"pct_khong_nc":4.5,"pct_chbh_change":-21.4}],"regions":[{"region":"Miền Tây","chbh":5655,"dhdl":2027,"dhtc":623,"doanh_so":942039490.0,"pct_dat_lich":35.8,"pct_khong_nc":4.9,"pct_chbh_change":-26.1},{"region":"Hà Nội","chbh":9783,"dhdl":2835,"dhtc":466,"doanh_so":860340850.0,"pct_dat_lich":29.0,"pct_khong_nc":5.5,"pct_chbh_change":-22.4},{"region":"Miền Đông","chbh":5632,"dhdl":2000,"dhtc":512,"doanh_so":701105120.0,"pct_dat_lich":35.5,"pct_khong_nc":4.1,"pct_chbh_change":-9.7},{"region":"Hồ Chí Minh 2","chbh":6130,"dhdl":1972,"dhtc":503,"doanh_so":658403250.0,"pct_dat_lich":32.2,"pct_khong_nc":5.1,"pct_chbh_change":-13.0},{"region":"Hồ Chí Minh 1","chbh":5481,"dhdl":1786,"dhtc":453,"doanh_so":572796320.0,"pct_dat_lich":32.6,"pct_khong_nc":5.8,"pct_chbh_change":-10.9},{"region":"Miền Bắc 2","chbh":5736,"dhdl":1710,"dhtc":321,"doanh_so":557275080.0,"pct_dat_lich":29.8,"pct_khong_nc":5.4,"pct_chbh_change":-22.7},{"region":"Miền Bắc 1","chbh":4098,"dhdl":1296,"dhtc":289,"doanh_so":465336190.0,"pct_dat_lich":31.6,"pct_khong_nc":5.1,"pct_chbh_change":-20.2},{"region":"Miền Trung","chbh":4326,"dhdl":1413,"dhtc":300,"doanh_so":438978520.0,"pct_dat_lich":32.7,"pct_khong_nc":4.9,"pct_chbh_change":-21.2}],"results":[{"result":"Đã Hẹn Thành Công","count":15044,"pct":32.1},{"result":"Không Nghe Máy/Sai SĐT","count":15637,"pct":33.4},{"result":"Chưa xử lí","count":11744,"pct":25.1},{"result":"Không Có Nhu Cầu","count":2403,"pct":5.1},{"result":"Tắt máy","count":1989,"pct":4.2},{"result":"Dời lịch","count":58,"pct":0.1}],"daily_trend":[{"date":"2026-06-22","chbh":7598,"doanh_so":1089249780.0},{"date":"2026-06-23","chbh":9471,"doanh_so":962113400.0},{"date":"2026-06-24","chbh":8632,"doanh_so":1019218700.0},{"date":"2026-06-25","chbh":13492,"doanh_so":947527140.0},{"date":"2026-06-26","chbh":7682,"doanh_so":1178165800.0}]}],"overall":{"diseases":[{"disease":"VIÊM MÀNG NÃO MÔ CẦU NHÓM B","chbh":26432,"dhdl":12026,"dhtc":6815,"doanh_so":12465335300.0,"pct_dat_lich":45.5,"pct_khong_nc":5.3,"pct_chbh_change":null},{"disease":"UNG THƯ DO HPV 9 CHỦNG","chbh":12422,"dhdl":6210,"dhtc":3622,"doanh_so":11447223368.0,"pct_dat_lich":50.0,"pct_khong_nc":9.8,"pct_chbh_change":null},{"disease":"BỆNH DO PHẾ CẦU","chbh":29327,"dhdl":12011,"dhtc":4720,"doanh_so":7318206120.0,"pct_dat_lich":41.0,"pct_khong_nc":6.1,"pct_chbh_change":null},{"disease":"NÃO MÔ CẦU ACYW","chbh":21813,"dhdl":7605,"dhtc":1735,"doanh_so":3138322500.0,"pct_dat_lich":34.9,"pct_khong_nc":7.8,"pct_chbh_change":null},{"disease":"DẠI","chbh":11672,"dhdl":6511,"dhtc":5336,"doanh_so":2560904600.0,"pct_dat_lich":55.8,"pct_khong_nc":8.4,"pct_chbh_change":null},{"disease":"6 TRONG 1","chbh":9963,"dhdl":4203,"dhtc":2110,"doanh_so":2407502100.0,"pct_dat_lich":42.2,"pct_khong_nc":3.8,"pct_chbh_change":null},{"disease":"THỦY ĐẬU","chbh":12985,"dhdl":4779,"dhtc":2059,"doanh_so":2394897400.0,"pct_dat_lich":36.8,"pct_khong_nc":3.7,"pct_chbh_change":null},{"disease":"SỐT XUẤT HUYẾT","chbh":27281,"dhdl":8699,"dhtc":974,"doanh_so":1988374900.0,"pct_dat_lich":31.9,"pct_khong_nc":13.2,"pct_chbh_change":null},{"disease":"CÚM","chbh":62627,"dhdl":5971,"dhtc":4399,"doanh_so":1537961745.0,"pct_dat_lich":9.5,"pct_khong_nc":1.4,"pct_chbh_change":null},{"disease":"VIÊM GAN A+B","chbh":5893,"dhdl":2657,"dhtc":1729,"doanh_so":1408178150.0,"pct_dat_lich":45.1,"pct_khong_nc":5.3,"pct_chbh_change":null},{"disease":"SỞI, QUAI BỊ, RUBELLA","chbh":13687,"dhdl":4597,"dhtc":2369,"doanh_so":1292405800.0,"pct_dat_lich":33.6,"pct_khong_nc":4.6,"pct_chbh_change":null},{"disease":"VIÊM NÃO NHẬT BẢN","chbh":9043,"dhdl":3052,"dhtc":1341,"doanh_so":1209641000.0,"pct_dat_lich":33.7,"pct_khong_nc":3.8,"pct_chbh_change":null},{"disease":"ROTA VIRUS","chbh":4535,"dhdl":1970,"dhtc":917,"doanh_so":753019000.0,"pct_dat_lich":43.4,"pct_khong_nc":4.4,"pct_chbh_change":null},{"disease":"ZONA THẦN KINH","chbh":1530,"dhdl":494,"dhtc":175,"doanh_so":726231600.0,"pct_dat_lich":32.3,"pct_khong_nc":11.6,"pct_chbh_change":null},{"disease":"NÃO MÔ CẦU BC","chbh":4259,"dhdl":2286,"dhtc":1464,"doanh_so":553842300.0,"pct_dat_lich":53.7,"pct_khong_nc":3.1,"pct_chbh_change":null},{"disease":"VIÊM GAN A","chbh":4203,"dhdl":1557,"dhtc":742,"doanh_so":515023000.0,"pct_dat_lich":37.0,"pct_khong_nc":2.2,"pct_chbh_change":null},{"disease":"BẠCH HẦU, HO GÀ, UỐN VÁN","chbh":2522,"dhdl":1088,"dhtc":639,"doanh_so":512652800.0,"pct_dat_lich":43.1,"pct_khong_nc":7.8,"pct_chbh_change":null},{"disease":"TẢ","chbh":2544,"dhdl":930,"dhtc":1018,"doanh_so":290900000.0,"pct_dat_lich":36.6,"pct_khong_nc":3.6,"pct_chbh_change":null},{"disease":"VIRUS HỢP BÀO HÔ HẤP (RSV)","chbh":3712,"dhdl":611,"dhtc":52,"doanh_so":258726000.0,"pct_dat_lich":16.5,"pct_khong_nc":7.9,"pct_chbh_change":null},{"disease":"VIÊM GAN B","chbh":1690,"dhdl":882,"dhtc":709,"doanh_so":189776250.0,"pct_dat_lich":52.2,"pct_khong_nc":5.8,"pct_chbh_change":null},{"disease":"THƯƠNG HÀN","chbh":2540,"dhdl":678,"dhtc":431,"doanh_so":172510900.0,"pct_dat_lich":26.7,"pct_khong_nc":4.1,"pct_chbh_change":null},{"disease":"UỐN VÁN","chbh":5409,"dhdl":2561,"dhtc":1064,"doanh_so":162223520.0,"pct_dat_lich":47.3,"pct_khong_nc":7.1,"pct_chbh_change":null},{"disease":"UNG THƯ DO HPV 4 CHỦNG","chbh":157,"dhdl":98,"dhtc":76,"doanh_so":138412800.0,"pct_dat_lich":62.4,"pct_khong_nc":8.3,"pct_chbh_change":null},{"disease":"BẠCH HẦU, UỐN VÁN","chbh":1757,"dhdl":901,"dhtc":413,"doanh_so":100969000.0,"pct_dat_lich":51.3,"pct_khong_nc":4.2,"pct_chbh_change":null},{"disease":"4 TRONG 1","chbh":1969,"dhdl":553,"dhtc":150,"doanh_so":90557550.0,"pct_dat_lich":28.1,"pct_khong_nc":5.9,"pct_chbh_change":null},{"disease":"SỞI, QUAI BỊ, RUBELLA & THỦY ĐẬU","chbh":319,"dhdl":104,"dhtc":27,"doanh_so":62952600.0,"pct_dat_lich":32.6,"pct_khong_nc":10.0,"pct_chbh_change":null},{"disease":"SỞI","chbh":88,"dhdl":23,"dhtc":13,"doanh_so":3427000.0,"pct_dat_lich":26.1,"pct_khong_nc":2.3,"pct_chbh_change":null},{"disease":"LAO","chbh":130,"dhdl":19,"dhtc":3,"doanh_so":380000.0,"pct_dat_lich":14.6,"pct_khong_nc":12.3,"pct_chbh_change":null},{"disease":"SỞI, RUBELLA","chbh":1,"dhdl":1,"dhtc":0,"doanh_so":0.0,"pct_dat_lich":100.0,"pct_khong_nc":0.0,"pct_chbh_change":null}],"regions":[{"region":"Miền Tây","chbh":38546,"dhdl":14957,"dhtc":7353,"doanh_so":11660177545.0,"pct_dat_lich":38.8,"pct_khong_nc":5.5,"pct_chbh_change":null},{"region":"Hà Nội","chbh":57603,"dhdl":17162,"dhtc":4286,"doanh_so":7820751580.0,"pct_dat_lich":29.8,"pct_khong_nc":6.3,"pct_chbh_change":null},{"region":"Miền Đông","chbh":32593,"dhdl":12022,"dhtc":4535,"doanh_so":6796277640.0,"pct_dat_lich":36.9,"pct_khong_nc":4.9,"pct_chbh_change":null},{"region":"Hồ Chí Minh 2","chbh":35664,"dhdl":11987,"dhtc":4760,"doanh_so":6544238990.0,"pct_dat_lich":33.6,"pct_khong_nc":5.4,"pct_chbh_change":null},{"region":"Miền Bắc 2","chbh":34708,"dhdl":10530,"dhtc":3432,"doanh_so":6317963550.0,"pct_dat_lich":30.3,"pct_khong_nc":5.9,"pct_chbh_change":null},{"region":"Hồ Chí Minh 1","chbh":31546,"dhdl":10339,"dhtc":3955,"doanh_so":5412997130.0,"pct_dat_lich":32.8,"pct_khong_nc":6.0,"pct_chbh_change":null},{"region":"Miền Bắc 1","chbh":23722,"dhdl":7813,"dhtc":2915,"doanh_so":4813724504.0,"pct_dat_lich":32.9,"pct_khong_nc":5.0,"pct_chbh_change":null},{"region":"Miền Trung","chbh":25679,"dhdl":8229,"dhtc":2882,"doanh_so":4361289844.0,"pct_dat_lich":32.0,"pct_khong_nc":5.0,"pct_chbh_change":null}],"results":[{"result":"Đã Hẹn Thành Công","count":93077,"pct":33.2},{"result":"Không Nghe Máy/Sai SĐT","count":87719,"pct":31.3},{"result":"Chưa xử lí","count":71916,"pct":25.6},{"result":"Không Có Nhu Cầu","count":15684,"pct":5.6},{"result":"Tắt máy","count":11656,"pct":4.2},{"result":"Dời lịch","count":458,"pct":0.2}],"total_chbh":280510,"total_dhtc":34119,"total_doanh_so":53727067803.0,"date_range":{"start":"2026-05-25","end":"2026-06-26"}}};
+
+
+/* ============================================================
+   DESIGN TOKENS (JS mirror of CSS vars, used for SVG fills)
+   ============================================================ */
+const COLORS = {
+  bg: "#FFFCFB", bgRose: "#FFF6F9", cardWhite: "#FFFFFF",
+  rosePale: "#FCE9F0", roseLight: "#FBD9E7", roseMid: "#F4A8C9",
+  roseStrong: "#E85D8C", roseDeep: "#C73E6C",
+  ink: "#3A2530", inkSoft: "#7C6470", inkFaint: "#B79AA8", line: "#F3DCE6",
+  mint: "#7FC9A8", mintBg: "#E8F6EE", mintDark: "#3E8F62",
+  amber: "#E0A23B", amberBg: "#FBF1DE", amberDark: "#B17B1E",
+  sky: "#6FA8DC", skyBg: "#E9F2FB", skyDark: "#3E78B0",
+};
+const CHART_PALETTE = ["#E85D8C", "#F4A8C9", "#C73E6C", "#7FC9A8", "#E0A23B", "#6FA8DC", "#B79AA8", "#FBD9E7"];
+
+/* ============================================================
+   FORMAT HELPERS
+   ============================================================ */
+function fmtInt(n) {
+  if (n === null || n === undefined) return "—";
+  return Math.round(n).toLocaleString("vi-VN");
+}
+function fmtVND(n) {
+  if (n === null || n === undefined) return "—";
+  return Math.round(n).toLocaleString("vi-VN") + " đ";
+}
+function fmtVNDShort(n) {
+  if (n === null || n === undefined) return "—";
+  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace(".", ",") + " tỷ";
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(0) + " tr";
+  return fmtInt(n);
+}
+function fmtPct(n) {
+  if (n === null || n === undefined) return "—";
+  return n.toFixed(1).replace(".", ",") + "%";
+}
+function escapeHtml(s) {
+  if (s === null || s === undefined) return "";
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function trendPillHtml(value, opts) {
+  opts = opts || {};
+  const invert = !!opts.invert;
+  const suffix = opts.suffix !== undefined ? opts.suffix : " vs W-1";
+  if (value === null || value === undefined) {
+    return `<span class="trend trend--flat">— ${escapeHtml(suffix.trim())}</span>`;
+  }
+  const isUp = value > 0;
+  const good = invert ? !isUp : isUp;
+  const cls = value === 0 ? "trend--flat" : (good ? "trend--up" : "trend--down");
+  const arrow = value === 0 ? "→" : (isUp ? "▲" : "▼");
+  const num = Math.abs(value).toFixed(1).replace(".", ",");
+  return `<span class="trend ${cls}">${arrow} ${num}%${escapeHtml(suffix)}</span>`;
+}
+
+/* ============================================================
+   ICONS — inline SVG strings, lucide-style line icons
+   ============================================================ */
+function icon(name, size, strokeWidth) {
+  size = size || 16;
+  strokeWidth = strokeWidth || 2;
+  const paths = ICONS[name] || "";
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0">${paths}</svg>`;
+}
+const ICONS = {
+  calendarDays: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>`,
+  syringe: `<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.5 19.5a2.121 2.121 0 0 1-3-3L16 6"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>`,
+  mapPin: `<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>`,
+  stethoscope: `<path d="M8 2v5.3a3 3 0 0 0 1.5 2.6l2 1.2c.9.6 1.5 1.6 1.5 2.7v1.3"/><path d="M16 2v5.3a3 3 0 0 1-1.5 2.6L12.5 11"/><circle cx="20" cy="10" r="2"/><path d="M13 13a4 4 0 0 1-8 0v-3"/>`,
+  bookOpen: `<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>`,
+  layoutDashboard: `<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>`,
+  chevronDown: `<polyline points="6 9 12 15 18 9"/>`,
+  phone: `<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.732 1.45l-.464.354a1 1 0 0 0-.31 1.222 14 14 0 0 0 6.336 6.342"/>`,
+  phoneOff: `<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1-1a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 17v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11l-1 1a16 16 0 0 0 1.42 1.65"/><line x1="22" y1="2" x2="2" y2="22"/>`,
+  checkCircle2: `<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>`,
+  xCircle: `<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>`,
+  clock: `<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>`,
+  calendarClock: `<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="18" cy="18" r="4"/><path d="M18 16.5v1.5l1 1"/>`,
+  shoppingBag: `<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>`,
+  dollarSign: `<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>`,
+  info: `<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>`,
+  trendingUp: `<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>`,
+  trendingDown: `<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>`,
+  sparkles: `<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/>`,
+};
+/* ============================================================
+   CHART BUILDERS — pure SVG, no library
+   ============================================================ */
+
+// shared tooltip element, repositioned per chart
+function ensureTooltip(container) {
+  let tip = container.querySelector(".svg-tooltip");
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.className = "svg-tooltip";
+    container.appendChild(tip);
+  }
+  return tip;
+}
+function showTooltip(container, x, y, html) {
+  const tip = ensureTooltip(container);
+  tip.innerHTML = html;
+  tip.classList.add("is-visible");
+  const rect = container.getBoundingClientRect();
+  let left = x + 14;
+  let top = y - 10;
+  if (left + 160 > rect.width) left = x - 174;
+  if (top < 0) top = 6;
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+}
+function hideTooltip(container) {
+  const tip = container.querySelector(".svg-tooltip");
+  if (tip) tip.classList.remove("is-visible");
+}
+
+/* ---------- Area chart (trend line with gradient fill) ---------- */
+function buildAreaChart(opts) {
+  const { data, xKey, yKey, width = 560, height = 260, color = COLORS.roseStrong, valueFmt = fmtInt } = opts;
+  const padL = 46, padR = 12, padT = 14, padB = 28;
+  const innerW = width - padL - padR;
+  const innerH = height - padT - padB;
+  const maxY = Math.max(...data.map((d) => d[yKey])) * 1.15 || 1;
+  const minY = 0;
+  const stepX = data.length > 1 ? innerW / (data.length - 1) : 0;
+
+  const xFor = (i) => padL + i * stepX;
+  const yFor = (v) => padT + innerH - ((v - minY) / (maxY - minY)) * innerH;
+
+  const points = data.map((d, i) => [xFor(i), yFor(d[yKey])]);
+  const linePath = points.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(" ");
+  const areaPath = `${linePath} L${points[points.length - 1][0]},${padT + innerH} L${points[0][0]},${padT + innerH} Z`;
+
+  // gridlines (4 horizontal)
+  let gridSvg = "";
+  const ticks = 4;
+  for (let t = 0; t <= ticks; t++) {
+    const val = (maxY / ticks) * t;
+    const y = yFor(val);
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="${COLORS.line}" stroke-width="1"/>`;
+    gridSvg += `<text x="${padL - 8}" y="${y + 3}" font-size="10.5" fill="${COLORS.inkSoft}" text-anchor="end">${valueFmt(val)}</text>`;
+  }
+
+  let xLabels = "";
+  data.forEach((d, i) => {
+    xLabels += `<text x="${xFor(i)}" y="${height - 8}" font-size="11.5" fill="${COLORS.inkSoft}" text-anchor="middle">${escapeHtml(d[xKey])}</text>`;
+  });
+
+  const gradId = "grad" + Math.random().toString(36).slice(2, 9);
+  const dots = points.map((p, i) => `<circle data-idx="${i}" cx="${p[0]}" cy="${p[1]}" r="4" fill="white" stroke="${color}" stroke-width="2" style="cursor:pointer"/>`).join("");
+  const hitAreas = points.map((p, i) => `<rect data-idx="${i}" x="${p[0] - stepX / 2}" y="${padT}" width="${stepX || innerW}" height="${innerH}" fill="transparent" style="cursor:pointer"/>`).join("");
+
+  const svg = `
+  <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.32"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    ${gridSvg}
+    <path d="${areaPath}" fill="url(#${gradId})"/>
+    <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.5"/>
+    ${dots}
+    ${xLabels}
+    ${hitAreas}
+  </svg>`;
+
+  return { svg, points, data };
+}
+
+function attachAreaChartTooltip(container, chartData, labelKey, seriesLabel, valueFmt, color) {
+  const svgEl = container.querySelector("svg");
+  if (!svgEl) return;
+  svgEl.querySelectorAll("rect[data-idx], circle[data-idx]").forEach((el) => {
+    el.addEventListener("mouseenter", (e) => {
+      const idx = parseInt(el.getAttribute("data-idx"), 10);
+      const d = chartData.data[idx];
+      const pt = chartData.points[idx];
+      const svgRect = svgEl.getBoundingClientRect();
+      const scaleX = svgRect.width / svgEl.viewBox.baseVal.width;
+      const scaleY = svgRect.height / svgEl.viewBox.baseVal.height;
+      const x = pt[0] * scaleX;
+      const y = pt[1] * scaleY;
+      const html = `<div class="svg-tooltip__label">${escapeHtml(d[labelKey])}</div>
+        <div class="svg-tooltip__row"><span class="svg-tooltip__dot" style="background:${color}"></span>${escapeHtml(seriesLabel)}<span class="svg-tooltip__value">${valueFmt(d.__valueForTooltip)}</span></div>`;
+      showTooltip(container, x, y, html);
+    });
+    el.addEventListener("mouseleave", () => hideTooltip(container));
+  });
+}
+
+/* ---------- Bar chart (vertical, grouped or single) ---------- */
+function buildBarChartVertical(opts) {
+  const { data, xKey, series, width = 560, height = 260, barGap = 8 } = opts;
+  // series: [{ key, color, label }]
+  const padL = 46, padR = 12, padT = 14, padB = 40;
+  const innerW = width - padL - padR;
+  const innerH = height - padT - padB;
+  const maxY = Math.max(...data.flatMap((d) => series.map((s) => d[s.key]))) * 1.15 || 1;
+
+  const groupW = innerW / data.length;
+  const barW = Math.min(36, (groupW - barGap) / series.length);
+
+  let gridSvg = "";
+  const ticks = 4;
+  for (let t = 0; t <= ticks; t++) {
+    const val = (maxY / ticks) * t;
+    const y = padT + innerH - (val / maxY) * innerH;
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="${COLORS.line}" stroke-width="1"/>`;
+    gridSvg += `<text x="${padL - 8}" y="${y + 3}" font-size="10.5" fill="${COLORS.inkSoft}" text-anchor="end">${fmtVNDShort(val)}</text>`;
+  }
+
+  let bars = "";
+  let xLabels = "";
+  const meta = [];
+  data.forEach((d, gi) => {
+    const groupX = padL + gi * groupW + (groupW - series.length * barW) / 2;
+    series.forEach((s, si) => {
+      const v = d[s.key];
+      const barH = (v / maxY) * innerH;
+      const x = groupX + si * barW;
+      const y = padT + innerH - barH;
+      bars += `<rect data-gi="${gi}" data-si="${si}" x="${x}" y="${y}" width="${barW - 3}" height="${Math.max(barH, 1)}" rx="6" fill="${s.color}" style="cursor:pointer"/>`;
+      meta.push({ gi, si, x: x + (barW - 3) / 2, y, value: v });
+    });
+    xLabels += `<text x="${padL + gi * groupW + groupW / 2}" y="${height - 12}" font-size="11.5" fill="${COLORS.inkSoft}" text-anchor="middle">${escapeHtml(d[xKey])}</text>`;
+  });
+
+  const svg = `
+  <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="xMidYMid meet">
+    ${gridSvg}
+    ${bars}
+    ${xLabels}
+  </svg>`;
+
+  return { svg, meta, data, series };
+}
+
+function attachBarChartTooltip(container, chart) {
+  const svgEl = container.querySelector("svg");
+  if (!svgEl) return;
+  svgEl.querySelectorAll("rect[data-gi]").forEach((el) => {
+    el.addEventListener("mouseenter", (e) => {
+      const gi = parseInt(el.getAttribute("data-gi"), 10);
+      const si = parseInt(el.getAttribute("data-si"), 10);
+      const d = chart.data[gi];
+      const s = chart.series[si];
+      const m = chart.meta.find((mm) => mm.gi === gi && mm.si === si);
+      const svgRect = svgEl.getBoundingClientRect();
+      const scaleX = svgRect.width / svgEl.viewBox.baseVal.width;
+      const scaleY = svgRect.height / svgEl.viewBox.baseVal.height;
+      const x = m.x * scaleX;
+      const y = m.y * scaleY;
+      const html = `<div class="svg-tooltip__label">${escapeHtml(d[chart.xKeyLabel || "name"] || "")}</div>
+        <div class="svg-tooltip__row"><span class="svg-tooltip__dot" style="background:${s.color}"></span>${escapeHtml(s.label)}<span class="svg-tooltip__value">${(s.valueFmt || fmtInt)(m.value)}</span></div>`;
+      showTooltip(container, x, y, html);
+    });
+    el.addEventListener("mouseleave", () => hideTooltip(container));
+  });
+}
+
+/* ---------- Bar chart (horizontal, ranked list) ---------- */
+function buildBarChartHorizontal(opts) {
+  const { data, labelKey, valueKey, width = 560, height = 320, colors = CHART_PALETTE, valueFmt = fmtInt, labelWidth = 150 } = opts;
+  const padL = labelWidth, padR = 50, padT = 8, padB = 8;
+  const innerW = width - padL - padR;
+  const rowH = (height - padT - padB) / data.length;
+  const barH = Math.min(20, rowH * 0.6);
+  const maxV = Math.max(...data.map((d) => d[valueKey])) * 1.1 || 1;
+
+  let bars = "";
+  let labels = "";
+  const meta = [];
+  data.forEach((d, i) => {
+    const y = padT + i * rowH + (rowH - barH) / 2;
+    const w = (d[valueKey] / maxV) * innerW;
+    const color = colors[i % colors.length];
+    bars += `<rect data-idx="${i}" x="${padL}" y="${y}" width="${Math.max(w, 2)}" height="${barH}" rx="6" fill="${color}" style="cursor:pointer"/>`;
+    labels += `<text x="${padL - 10}" y="${y + barH / 2 + 4}" font-size="12" fill="${COLORS.ink}" text-anchor="end">${escapeHtml(d[labelKey].length > 20 ? d[labelKey].slice(0, 18) + "…" : d[labelKey])}</text>`;
+    labels += `<text x="${padL + w + 8}" y="${y + barH / 2 + 4}" font-size="11" fill="${COLORS.inkSoft}" font-weight="700">${valueFmt(d[valueKey])}</text>`;
+    meta.push({ idx: i, x: padL + w, y: y + barH / 2 });
+  });
+
+  const svg = `
+  <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="xMidYMid meet">
+    ${bars}
+    ${labels}
+  </svg>`;
+  return { svg, meta, data };
+}
+
+function attachHBarTooltip(container, chart, labelKey, valueKey, valueFmt) {
+  const svgEl = container.querySelector("svg");
+  if (!svgEl) return;
+  svgEl.querySelectorAll("rect[data-idx]").forEach((el) => {
+    el.addEventListener("mouseenter", () => {
+      const idx = parseInt(el.getAttribute("data-idx"), 10);
+      const d = chart.data[idx];
+      const m = chart.meta[idx];
+      const svgRect = svgEl.getBoundingClientRect();
+      const scaleX = svgRect.width / svgEl.viewBox.baseVal.width;
+      const scaleY = svgRect.height / svgEl.viewBox.baseVal.height;
+      const html = `<div class="svg-tooltip__label">${escapeHtml(d[labelKey])}</div>
+        <div class="svg-tooltip__row"><span class="svg-tooltip__value">${valueFmt(d[valueKey])}</span></div>`;
+      showTooltip(container, m.x * scaleX, m.y * scaleY, html);
+    });
+    el.addEventListener("mouseleave", () => hideTooltip(container));
+  });
+}
+
+/* ---------- Donut / Pie chart ---------- */
+function buildDonutChart(opts) {
+  const { data, valueKey, nameKey, size = 220, innerRatio = 0.6, colors = CHART_PALETTE } = opts;
+  const total = data.reduce((s, d) => s + d[valueKey], 0) || 1;
+  const cx = size / 2, cy = size / 2;
+  const rOuter = size / 2 - 6;
+  const rInner = rOuter * innerRatio;
+
+  let angle = -90; // start at top
+  let paths = "";
+  const meta = [];
+  data.forEach((d, i) => {
+    const frac = d[valueKey] / total;
+    const sweep = frac * 360;
+    const a0 = (angle * Math.PI) / 180;
+    const a1 = ((angle + sweep) * Math.PI) / 180;
+    const x0o = cx + rOuter * Math.cos(a0), y0o = cy + rOuter * Math.sin(a0);
+    const x1o = cx + rOuter * Math.cos(a1), y1o = cy + rOuter * Math.sin(a1);
+    const x0i = cx + rInner * Math.cos(a1), y0i = cy + rInner * Math.sin(a1);
+    const x1i = cx + rInner * Math.cos(a0), y1i = cy + rInner * Math.sin(a0);
+    const largeArc = sweep > 180 ? 1 : 0;
+    const color = colors[i % colors.length];
+    const path = `M${x0o},${y0o} A${rOuter},${rOuter} 0 ${largeArc} 1 ${x1o},${y1o} L${x0i},${y0i} A${rInner},${rInner} 0 ${largeArc} 0 ${x1i},${y1i} Z`;
+    paths += `<path data-idx="${i}" d="${path}" fill="${color}" style="cursor:pointer" stroke="white" stroke-width="1.5"/>`;
+    const midA = ((angle + sweep / 2) * Math.PI) / 180;
+    meta.push({ idx: i, x: cx + ((rOuter + rInner) / 2) * Math.cos(midA), y: cy + ((rOuter + rInner) / 2) * Math.sin(midA) });
+    angle += sweep;
+  });
+
+  const svg = `<svg viewBox="0 0 ${size} ${size}" width="100%" height="${size}" preserveAspectRatio="xMidYMid meet">${paths}</svg>`;
+  return { svg, meta, data, total };
+}
+
+function attachDonutTooltip(container, chart, nameKey, valueKey, valueFmt) {
+  const svgEl = container.querySelector("svg");
+  if (!svgEl) return;
+  svgEl.querySelectorAll("path[data-idx]").forEach((el) => {
+    el.addEventListener("mouseenter", () => {
+      const idx = parseInt(el.getAttribute("data-idx"), 10);
+      const d = chart.data[idx];
+      const m = chart.meta[idx];
+      const svgRect = svgEl.getBoundingClientRect();
+      const scaleX = svgRect.width / svgEl.viewBox.baseVal.width;
+      const scaleY = svgRect.height / svgEl.viewBox.baseVal.height;
+      const pct = ((d[valueKey] / chart.total) * 100).toFixed(1).replace(".", ",");
+      const html = `<div class="svg-tooltip__label">${escapeHtml(d[nameKey])}</div>
+        <div class="svg-tooltip__row"><span class="svg-tooltip__value">${valueFmt(d[valueKey])} (${pct}%)</span></div>`;
+      showTooltip(container, m.x * scaleX, m.y * scaleY, html);
+    });
+    el.addEventListener("mouseleave", () => hideTooltip(container));
+  });
+}
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const STATE = {
+  weekIdx: DASHBOARD_DATA.weeks.length - 1,
+  activeTab: "tong-quan",
+  pickerOpen: false,
+  diseaseSortBy: "doanh_so",
+};
+
+const TABS = [
+  { id: "tong-quan", label: "Tổng Quan", icon: "layoutDashboard" },
+  { id: "phac-do", label: "Phác Đồ - Mũi Lẻ", icon: "syringe" },
+  { id: "nhom-benh", label: "Nhóm Bệnh", icon: "stethoscope" },
+  { id: "theo-vung", label: "Theo Vùng", icon: "mapPin" },
+  { id: "huong-dan", label: "Hướng Dẫn", icon: "bookOpen" },
+];
+
+function currentWeek() {
+  return DASHBOARD_DATA.weeks[STATE.weekIdx];
+}
+
+/* ============================================================
+   RENDER: SIDEBAR
+   ============================================================ */
+function renderSidebar() {
+  const week = currentWeek();
+  const navItems = TABS.map((t) => {
+    const isActive = STATE.activeTab === t.id;
+    return `<button class="sidebar__item ${isActive ? "is-active" : ""}" data-tab="${t.id}">
+      ${icon(t.icon, 17, isActive ? 2.4 : 2)}
+      <span>${t.label}</span>
+    </button>`;
+  }).join("");
+
+  return `
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__brand-icon">${icon("syringe", 20, 2.2)}</div>
+      <div>
+        <div class="sidebar__brand-title">CTT Weekly</div>
+        <div class="sidebar__brand-sub">Nhắc lịch tiêm chủng</div>
+      </div>
+    </div>
+    <button class="sidebar__week" id="btn-week-sidebar">
+      ${icon("calendarDays", 15)}
+      <span>${week.week_label}</span>
+      ${icon("chevronDown", 14)}
+    </button>
+    <nav class="sidebar__nav">${navItems}</nav>
+    <div class="sidebar__footer">
+      ${icon("sparkles", 13)}
+      <span>Báo cáo CTT · Cập nhật theo tuần</span>
+    </div>
+  </aside>`;
+}
+
+/* ============================================================
+   RENDER: TOPBAR
+   ============================================================ */
+function renderTopbar() {
+  const week = currentWeek();
+  const tabLabel = TABS.find((t) => t.id === STATE.activeTab)?.label || "";
+  return `
+  <header class="topbar">
+    <div class="topbar__left">
+      <div class="topbar__title">${tabLabel}</div>
+      ${dataSourceBadgeHtml()}
+    </div>
+    <button class="topbar__week-chip" id="btn-week-topbar">
+      ${icon("calendarDays", 14)}
+      Tuần ${week.week_label}
+      ${icon("chevronDown", 13)}
+    </button>
+  </header>`;
+}
+
+/* ============================================================
+   RENDER: WEEK PICKER OVERLAY
+   ============================================================ */
+function renderWeekPicker() {
+  if (!STATE.pickerOpen) return "";
+  const items = DASHBOARD_DATA.weeks.map((w, i) => {
+    const isActive = i === STATE.weekIdx;
+    return `<button class="weekpicker__item ${isActive ? "is-active" : ""}" data-week-idx="${i}">
+      <span class="weekpicker__range">${w.week_label}</span>
+      <span class="weekpicker__meta">${fmtInt(w.metrics.chbh)} CHBH · ${fmtVNDShort(w.metrics.doanh_so)}</span>
+    </button>`;
+  }).join("");
+
+  return `
+  <div class="weekpicker-overlay" id="weekpicker-overlay">
+    <div class="weekpicker" id="weekpicker-box">
+      <div class="weekpicker__title">${icon("calendarDays", 16)} Chọn tuần báo cáo</div>
+      <div class="weekpicker__list">${items}</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   SECTION HEADER helper
+   ============================================================ */
+function sectionHeaderHtml(title, subtitle, iconName) {
+  return `
+  <div class="section-header">
+    <div class="section-header__title">${icon(iconName, 18, 2.2)}<h2>${escapeHtml(title)}</h2></div>
+    ${subtitle ? `<p class="section-header__sub">${escapeHtml(subtitle)}</p>` : ""}
+  </div>`;
+}
+
+function statCardHtml(opts) {
+  const { iconName, label, value, trend, invertTrend, accent = "rose" } = opts;
+  const trendHtml = trend !== undefined ? trendPillHtml(trend, { invert: invertTrend }) : "";
+  return `
+  <div class="statcard statcard--${accent}">
+    <div class="statcard__top">
+      <div class="statcard__icon">${icon(iconName, 17, 2.2)}</div>
+      <span class="statcard__label">${escapeHtml(label)}</span>
+    </div>
+    <div class="statcard__value">${value}</div>
+    ${trendHtml}
+  </div>`;
+}
+/* ============================================================
+   TAB 1 — TỔNG QUAN
+   ============================================================ */
+function renderTabTongQuan(week, allWeeks) {
+  const m = week.metrics;
+
+  const html = `
+  <div class="tab-content">
+    ${sectionHeaderHtml("Tổng quan tuần", `Tuần ${week.week_label}${week.prev_week_label ? ` · So sánh với W-1 (${week.prev_week_label})` : ""}`, "layoutDashboard")}
+
+    <div class="stat-grid stat-grid--6">
+      ${statCardHtml({ iconName: "phone", label: "CHBH", value: fmtInt(m.chbh), trend: m.vs_prev && m.vs_prev.chbh, accent: "rose" })}
+      ${statCardHtml({ iconName: "checkCircle2", label: "ĐHĐL", value: fmtInt(m.dhdl), trend: m.vs_prev && m.vs_prev.dhdl, accent: "mint" })}
+      ${statCardHtml({ iconName: "shoppingBag", label: "ĐHTC", value: fmtInt(m.dhtc), trend: m.vs_prev && m.vs_prev.dhtc, accent: "sky" })}
+      ${statCardHtml({ iconName: "dollarSign", label: "Doanh số", value: fmtVNDShort(m.doanh_so), trend: m.vs_prev && m.vs_prev.doanh_so, accent: "amber" })}
+      ${statCardHtml({ iconName: "trendingUp", label: "% Đặt lịch TC", value: fmtPct(m.pct_dat_lich), trend: m.vs_prev && m.vs_prev.pct_dat_lich, accent: "rose" })}
+      ${statCardHtml({ iconName: "xCircle", label: "% Không nhu cầu", value: fmtPct(m.pct_khong_nc), trend: m.vs_prev && m.vs_prev.pct_khong_nc, invertTrend: true, accent: "rose" })}
+    </div>
+
+    <div class="grid-2">
+      <div class="card card--chart">
+        <div class="card__head"><h3>Xu hướng CHBH theo tuần</h3><span class="card__head-note">5 tuần gần nhất</span></div>
+        <div class="chart-wrap" id="chart-trend"></div>
+      </div>
+      <div class="card card--chart">
+        <div class="card__head"><h3>Phân bổ kết quả gọi nhắc lịch</h3><span class="card__head-note">Tuần hiện tại</span></div>
+        <div class="chart-wrap" id="chart-results-pie"></div>
+        <div class="legend-grid" id="legend-results"></div>
+      </div>
+    </div>
+
+    <div class="card card--chart">
+      <div class="card__head"><h3>Phễu chuyển đổi: Gọi nhắc → Đặt hẹn → Đặt hàng</h3><span class="card__head-note">Tuần ${week.week_label}</span></div>
+      <div class="chart-wrap" id="chart-funnel"></div>
+    </div>
+  </div>`;
+
+  return { html, mount: () => mountTabTongQuan(week, allWeeks) };
+}
+
+function mountTabTongQuan(week, allWeeks) {
+  // Trend area chart
+  const trendData = allWeeks.map((w) => ({ label: w.week_label.split(" → ")[0], chbh: w.metrics.chbh, __valueForTooltip: w.metrics.chbh }));
+  const trendContainer = document.getElementById("chart-trend");
+  const trendChart = buildAreaChart({ data: trendData, xKey: "label", yKey: "chbh", color: COLORS.roseStrong, valueFmt: fmtInt });
+  trendContainer.innerHTML = trendChart.svg;
+  attachAreaChartTooltip(trendContainer, trendChart, "label", "CHBH", fmtInt, COLORS.roseStrong);
+
+  // Results donut
+  const resultsData = week.results.map((r) => ({ name: r.result, value: r.count }));
+  const pieContainer = document.getElementById("chart-results-pie");
+  const donut = buildDonutChart({ data: resultsData, valueKey: "value", nameKey: "name", size: 230 });
+  pieContainer.innerHTML = donut.svg;
+  attachDonutTooltip(pieContainer, donut, "name", "value", fmtInt);
+
+  const legend = document.getElementById("legend-results");
+  legend.innerHTML = resultsData.map((r, i) => `
+    <div class="legend-grid__item">
+      <span class="legend-grid__dot" style="background:${CHART_PALETTE[i % CHART_PALETTE.length]}"></span>
+      <span class="legend-grid__name">${escapeHtml(r.name)}</span>
+      <span class="legend-grid__value">${fmtInt(r.value)}</span>
+    </div>`).join("");
+
+  // Funnel (horizontal bar)
+  const m = week.metrics;
+  const funnelData = [
+    { name: "Tổng CHBH", value: m.chbh },
+    { name: "Đã Hẹn TC", value: m.dhdl },
+    { name: "Đặt hàng TC", value: m.dhtc },
+  ];
+  const funnelContainer = document.getElementById("chart-funnel");
+  const funnelChart = buildBarChartHorizontal({
+    data: funnelData, labelKey: "name", valueKey: "value", height: 130,
+    colors: [COLORS.roseStrong, COLORS.roseMid, COLORS.mint], valueFmt: fmtInt, labelWidth: 110,
+  });
+  funnelContainer.innerHTML = funnelChart.svg;
+  attachHBarTooltip(funnelContainer, funnelChart, "name", "value", fmtInt);
+}
+
+/* ============================================================
+   TAB 2 — PHÁC ĐỒ / MŨI LẺ
+   ============================================================ */
+function renderTabPhacDo(week) {
+  const m = week.metrics;
+  const g = week.groups;
+  const N = g.N, Y = g.Y;
+
+  const html = `
+  <div class="tab-content">
+    ${sectionHeaderHtml("Phác đồ & Mũi lẻ", `So sánh hai nhóm lịch hẹn · Tuần ${week.week_label}`, "syringe")}
+
+    <div class="stat-grid stat-grid--6">
+      ${statCardHtml({ iconName: "phone", label: "CHBH", value: fmtInt(m.chbh), trend: m.vs_prev && m.vs_prev.chbh, accent: "rose" })}
+      ${statCardHtml({ iconName: "checkCircle2", label: "ĐHĐL", value: fmtInt(m.dhdl), trend: m.vs_prev && m.vs_prev.dhdl, accent: "mint" })}
+      ${statCardHtml({ iconName: "shoppingBag", label: "ĐHTC", value: fmtInt(m.dhtc), trend: m.vs_prev && m.vs_prev.dhtc, accent: "sky" })}
+      ${statCardHtml({ iconName: "dollarSign", label: "Doanh số", value: fmtVNDShort(m.doanh_so), trend: m.vs_prev && m.vs_prev.doanh_so, accent: "amber" })}
+      ${statCardHtml({ iconName: "trendingUp", label: "% Đặt lịch TC", value: fmtPct(m.pct_dat_lich), trend: m.vs_prev && m.vs_prev.pct_dat_lich, accent: "rose" })}
+      ${statCardHtml({ iconName: "xCircle", label: "% Không nhu cầu", value: fmtPct(m.pct_khong_nc), trend: m.vs_prev && m.vs_prev.pct_khong_nc, invertTrend: true, accent: "rose" })}
+    </div>
+
+    <div class="grouptable-wrap">
+      <table class="grouptable">
+        <thead><tr><th>Nhóm</th><th>CHBH</th><th>ĐHĐL</th><th>ĐHTC</th><th>Doanh số</th><th>% Đặt lịch</th><th>% Không NC</th><th>% ±CHBH vs W-1</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag--rose">${escapeHtml(N.label)}</span></td>
+            <td>${fmtInt(N.chbh)}</td><td>${fmtInt(N.dhdl)}</td><td>${fmtInt(N.dhtc)}</td><td>${fmtVND(N.doanh_so)}</td>
+            <td>${fmtPct(N.pct_dat_lich)}</td><td>${fmtPct(N.pct_khong_nc)}</td><td>${trendPillHtml(N.pct_chbh_change, { suffix: "" })}</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag--mint">${escapeHtml(Y.label)}</span></td>
+            <td>${fmtInt(Y.chbh)}</td><td>${fmtInt(Y.dhdl)}</td><td>${fmtInt(Y.dhtc)}</td><td>${fmtVND(Y.doanh_so)}</td>
+            <td>${fmtPct(Y.pct_dat_lich)}</td><td>${fmtPct(Y.pct_khong_nc)}</td><td>${trendPillHtml(Y.pct_chbh_change, { suffix: "" })}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="grouptable__note">${icon("info", 13)} ĐHTC và Doanh số được ghi nhận theo đơn hàng tổng (dữ liệu bán hàng không phân tách theo Phác đồ/Mũi lẻ).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card--chart">
+        <div class="card__head"><h3>So sánh CHBH &amp; ĐHĐL theo nhóm</h3></div>
+        <div class="chart-wrap" id="chart-group-bar"></div>
+      </div>
+      <div class="card card--chart">
+        <div class="card__head"><h3>Tỷ trọng CHBH theo nhóm</h3></div>
+        <div class="chart-wrap" id="chart-group-pie"></div>
+        <div class="legend-grid" id="legend-group"></div>
+      </div>
+    </div>
+  </div>`;
+
+  return { html, mount: () => mountTabPhacDo(N, Y) };
+}
+
+function mountTabPhacDo(N, Y) {
+  const compareData = [
+    { name: "CHBH", n: N.chbh, y: Y.chbh },
+    { name: "ĐHĐL", n: N.dhdl, y: Y.dhdl },
+  ];
+  const barContainer = document.getElementById("chart-group-bar");
+  const series = [
+    { key: "n", color: COLORS.roseStrong, label: "Phác đồ (N)", valueFmt: fmtInt },
+    { key: "y", color: COLORS.mint, label: "Mũi lẻ (Y)", valueFmt: fmtInt },
+  ];
+  const barChart = buildBarChartVertical({ data: compareData, xKey: "name", series });
+  barChart.xKeyLabel = "name";
+  barContainer.innerHTML = barChart.svg + legendRowHtml(series);
+  attachBarChartTooltip(barContainer, barChart);
+
+  const shareData = [{ name: "Phác đồ (N)", value: N.chbh }, { name: "Mũi lẻ (Y)", value: Y.chbh }];
+  const pieContainer = document.getElementById("chart-group-pie");
+  const donut = buildDonutChart({ data: shareData, valueKey: "value", nameKey: "name", size: 220, colors: [COLORS.roseStrong, COLORS.mint] });
+  pieContainer.innerHTML = donut.svg;
+  attachDonutTooltip(pieContainer, donut, "name", "value", fmtInt);
+
+  const total = N.chbh + Y.chbh;
+  document.getElementById("legend-group").innerHTML = shareData.map((r, i) => `
+    <div class="legend-grid__item">
+      <span class="legend-grid__dot" style="background:${i === 0 ? COLORS.roseStrong : COLORS.mint}"></span>
+      <span class="legend-grid__name">${escapeHtml(r.name)}</span>
+      <span class="legend-grid__value">${fmtInt(r.value)} (${fmtPct((r.value / total) * 100)})</span>
+    </div>`).join("");
+}
+
+function legendRowHtml(series) {
+  return `<div style="display:flex;gap:18px;justify-content:center;margin-top:6px;flex-wrap:wrap">
+    ${series.map((s) => `<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:${COLORS.inkSoft}">
+      <span style="width:9px;height:9px;border-radius:50%;background:${s.color};display:inline-block"></span>${escapeHtml(s.label)}
+    </span>`).join("")}
+  </div>`;
+}
+/* ============================================================
+   TAB 3 — NHÓM BỆNH
+   ============================================================ */
+function renderTabNhomBenh(week) {
+  const diseases = week.diseases;
+  const totalDoanhSo = diseases.reduce((s, d) => s + d.doanh_so, 0);
+  const totalChbh = diseases.reduce((s, d) => s + d.chbh, 0);
+
+  const rows = diseases.map((d) => `
+    <tr>
+      <td class="datatable__name">${escapeHtml(d.disease)}</td>
+      <td>${fmtInt(d.chbh)}</td>
+      <td>${fmtInt(d.dhdl)}</td>
+      <td>${fmtInt(d.dhtc)}</td>
+      <td>${fmtVND(d.doanh_so)}</td>
+      <td>${fmtPct(d.pct_dat_lich)}</td>
+      <td>${fmtPct(d.pct_khong_nc)}</td>
+      <td>${trendPillHtml(d.pct_chbh_change, { suffix: "" })}</td>
+    </tr>`).join("");
+
+  const html = `
+  <div class="tab-content">
+    ${sectionHeaderHtml("Phân tích theo nhóm bệnh", `${diseases.length} nhóm bệnh/vắc xin · Tuần ${week.week_label}`, "stethoscope")}
+
+    <div class="stat-grid stat-grid--3">
+      ${statCardHtml({ iconName: "stethoscope", label: "Số nhóm bệnh", value: fmtInt(diseases.length), accent: "rose" })}
+      ${statCardHtml({ iconName: "phone", label: "Tổng CHBH (nhóm bệnh)", value: fmtInt(totalChbh), accent: "sky" })}
+      ${statCardHtml({ iconName: "dollarSign", label: "Tổng doanh số", value: fmtVNDShort(totalDoanhSo), accent: "amber" })}
+    </div>
+
+    <div class="card card--chart">
+      <div class="card__head">
+        <h3 id="disease-chart-title">Top 8 nhóm bệnh theo doanh số</h3>
+        <div class="seg-control">
+          <button class="is-active" data-sort="doanh_so">Doanh số</button>
+          <button data-sort="chbh">CHBH</button>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chart-disease-bar"></div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><h3>Bảng chi tiết theo nhóm bệnh</h3><span class="card__head-note">Sắp xếp theo doanh số giảm dần</span></div>
+      <div class="table-scroll">
+        <table class="datatable">
+          <thead><tr><th>Nhóm bệnh</th><th>CHBH</th><th>ĐHĐL</th><th>ĐHTC</th><th>Doanh số</th><th>% Đặt lịch</th><th>% Không NC</th><th>% ±CHBH</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+  return { html, mount: () => mountTabNhomBenh(week) };
+}
+
+function mountTabNhomBenh(week) {
+  const renderDiseaseChart = (sortBy) => {
+    const diseases = [...week.diseases].sort((a, b) => b[sortBy] - a[sortBy]).slice(0, 8);
+    const titleEl = document.getElementById("disease-chart-title");
+    titleEl.textContent = `Top 8 nhóm bệnh theo ${sortBy === "doanh_so" ? "doanh số" : "CHBH"}`;
+    const container = document.getElementById("chart-disease-bar");
+    const chart = buildBarChartHorizontal({
+      data: diseases, labelKey: "disease", valueKey: sortBy, height: 320,
+      valueFmt: sortBy === "doanh_so" ? fmtVNDShort : fmtInt, labelWidth: 150,
+    });
+    container.innerHTML = chart.svg;
+    attachHBarTooltip(container, chart, "disease", sortBy, sortBy === "doanh_so" ? fmtVNDShort : fmtInt);
+  };
+
+  renderDiseaseChart(STATE.diseaseSortBy);
+
+  document.querySelectorAll('.seg-control button[data-sort]').forEach((btn) => {
+    btn.addEventListener("click", () => {
+      STATE.diseaseSortBy = btn.getAttribute("data-sort");
+      document.querySelectorAll('.seg-control button[data-sort]').forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderDiseaseChart(STATE.diseaseSortBy);
+    });
+  });
+}
+
+/* ============================================================
+   TAB 4 — THEO VÙNG
+   ============================================================ */
+function renderTabTheoVung(week) {
+  const regions = week.regions;
+  const maxDoanhSo = Math.max(...regions.map((r) => r.doanh_so));
+
+  const regionCards = regions.map((r, i) => `
+    <div class="region-card">
+      <div class="region-card__head">
+        <span class="region-card__rank">#${i + 1}</span>
+        <span class="region-card__name">${escapeHtml(r.region)}</span>
+      </div>
+      <div class="region-card__bar-track"><div class="region-card__bar-fill" style="width:${(r.doanh_so / maxDoanhSo) * 100}%"></div></div>
+      <div class="region-card__stats">
+        <div><span class="region-card__stat-label">Doanh số</span><span class="region-card__stat-value">${fmtVNDShort(r.doanh_so)}</span></div>
+        <div><span class="region-card__stat-label">CHBH</span><span class="region-card__stat-value">${fmtInt(r.chbh)}</span></div>
+        <div><span class="region-card__stat-label">% Đặt lịch</span><span class="region-card__stat-value">${fmtPct(r.pct_dat_lich)}</span></div>
+        <div>${trendPillHtml(r.pct_chbh_change, { suffix: "" })}</div>
+      </div>
+    </div>`).join("");
+
+  const rows = regions.map((r) => `
+    <tr>
+      <td class="datatable__name">${escapeHtml(r.region)}</td>
+      <td>${fmtInt(r.chbh)}</td>
+      <td>${fmtInt(r.dhdl)}</td>
+      <td>${fmtInt(r.dhtc)}</td>
+      <td>${fmtVND(r.doanh_so)}</td>
+      <td>${fmtPct(r.pct_dat_lich)}</td>
+      <td>${fmtPct(r.pct_khong_nc)}</td>
+      <td>${trendPillHtml(r.pct_chbh_change, { suffix: "" })}</td>
+    </tr>`).join("");
+
+  const html = `
+  <div class="tab-content">
+    ${sectionHeaderHtml("Phân tích theo vùng", `8 khu vực kinh doanh · Tuần ${week.week_label}`, "mapPin")}
+
+    <div class="region-grid">${regionCards}</div>
+
+    <div class="card card--chart">
+      <div class="card__head"><h3>So sánh CHBH giữa các vùng</h3></div>
+      <div class="chart-wrap" id="chart-region-bar"></div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><h3>Bảng chi tiết theo vùng</h3></div>
+      <div class="table-scroll">
+        <table class="datatable">
+          <thead><tr><th>Vùng</th><th>CHBH</th><th>ĐHĐL</th><th>ĐHTC</th><th>Doanh số</th><th>% Đặt lịch</th><th>% Không NC</th><th>% ±CHBH</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+  return { html, mount: () => mountTabTheoVung(regions) };
+}
+
+function mountTabTheoVung(regions) {
+  const container = document.getElementById("chart-region-bar");
+  const data = regions.map((r) => ({ name: r.region.length > 12 ? r.region.slice(0, 10) + "…" : r.region, chbh: r.chbh }));
+  const chart = buildBarChartVertical({ data, xKey: "name", series: [{ key: "chbh", color: COLORS.roseMid, label: "CHBH", valueFmt: fmtInt }], width: 720, height: 300 });
+  chart.xKeyLabel = "name";
+  container.innerHTML = chart.svg;
+  attachBarChartTooltip(container, chart);
+}
+/* ============================================================
+   TAB 5 — HƯỚNG DẪN
+   ============================================================ */
+function renderTabHuongDan() {
+  const metrics = [
+    { code: "CHBH", name: "Cuộc Hẹn / Bản ghi gọi", desc: "Tổng số lượt nhắc lịch (mỗi dòng dữ liệu) phát sinh trong tuần, không phân biệt kết quả." },
+    { code: "ĐHĐL", name: "Đã Hẹn Đặt Lịch", desc: 'Số lượt có kết quả gọi = "Đã Hẹn Thành Công" — khách đồng ý đặt lịch tiêm.' },
+    { code: "ĐHTC", name: "Đặt Hàng Thành Công", desc: "Số đơn hàng (mã đơn duy nhất) phát sinh trong tuần, lấy từ dữ liệu doanh số." },
+    { code: "Doanh số", name: "Doanh số trước VAT", desc: "Tổng giá trị các dòng đơn hàng (LIST_AMT_BF_VAT) trong tuần." },
+    { code: "% Đặt lịch TC", name: "Tỷ lệ đặt lịch thành công", desc: "= ĐHĐL ÷ CHBH. Đo hiệu quả nhắc lịch trên tổng số cuộc gọi." },
+    { code: "% Không nhu cầu", name: "Tỷ lệ từ chối", desc: '= (số lượt RESULT = "Không Có Nhu Cầu") ÷ CHBH.' },
+  ];
+
+  const resultTypes = [
+    { label: "Đã Hẹn Thành Công", iconName: "checkCircle2", color: "mint" },
+    { label: "Không Nghe Máy/Sai SĐT", iconName: "phoneOff", color: "amber" },
+    { label: "Chưa xử lí", iconName: "clock", color: "sky" },
+    { label: "Không Có Nhu Cầu", iconName: "xCircle", color: "rose" },
+    { label: "Tắt máy", iconName: "phoneOff", color: "amber" },
+    { label: "Dời lịch", iconName: "calendarClock", color: "sky" },
+  ];
+
+  const html = `
+  <div class="tab-content">
+    ${sectionHeaderHtml("Hướng dẫn sử dụng", "Giải thích nguồn dữ liệu, công thức tính và cách kết nối Google Sheet", "bookOpen")}
+
+    <div class="card">
+      <div class="card__head"><h3>1. Nguồn dữ liệu</h3></div>
+      <div class="guide-prose">
+        <p>Dashboard tổng hợp từ 2 nguồn dữ liệu thô theo tuần:</p>
+        <ul>
+          <li><strong>Data nhắc lịch</strong> (DataPrev / DataMTD): mỗi dòng là một lượt gọi nhắc lịch, gồm ngày gọi, nhóm bệnh, loại lịch (Phác đồ/Mũi lẻ), vùng, nhân viên và kết quả gọi.</li>
+          <li><strong>Data doanh số</strong> (MoM-1 / MoM): mỗi dòng là một sản phẩm trong đơn hàng, gồm ngày, mã đơn, vùng, nhóm sản phẩm và giá trị trước VAT.</li>
+        </ul>
+        <p>Hai nguồn được khớp theo <strong>tuần (Thứ 2 → Chủ Nhật)</strong> và theo <strong>vùng / nhóm bệnh</strong> để tính các chỉ số tổng hợp ở 4 tab trước.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><h3>2. Giải thích chỉ số</h3></div>
+      <div class="metric-explain-grid">
+        ${metrics.map((m) => `
+          <div class="metric-explain">
+            <div class="metric-explain__code">${escapeHtml(m.code)}</div>
+            <div class="metric-explain__name">${escapeHtml(m.name)}</div>
+            <div class="metric-explain__desc">${escapeHtml(m.desc)}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><h3>3. Các loại kết quả gọi nhắc lịch (RESULT)</h3></div>
+      <div class="result-type-grid">
+        ${resultTypes.map((r) => `<div class="result-type result-type--${r.color}">${icon(r.iconName, 16)}<span>${escapeHtml(r.label)}</span></div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><h3>4. Kết nối dữ liệu trực tiếp (real-time)</h3></div>
+      <div class="guide-prose">
+        ${dataSourceBadgeHtml()}
+        <p style="margin-top:10px">Dashboard có thể tự lấy dữ liệu mới nhất từ Google Sheet mỗi khi mở trang, thay vì dùng snapshot tĩnh. Cách hoạt động:</p>
+        <ul>
+          <li>Một <strong>Google Apps Script</strong> đọc trực tiếp 2 file Sheet dữ liệu thô (lịch hẹn + doanh số) của bạn, tính lại toàn bộ chỉ số, rồi trả về dưới dạng JSON qua một địa chỉ Web App riêng.</li>
+          <li>Dashboard này khi mở lên sẽ tự gọi địa chỉ đó. Nếu gọi được, số liệu sẽ là <strong>mới nhất tính tới thời điểm bạn mở trang</strong>. Nếu không gọi được (chưa cấu hình, mất mạng, Apps Script lỗi...), dashboard tự dùng lại dữ liệu snapshot có sẵn — không bao giờ bị trắng trang.</li>
+        </ul>
+        <p><strong>Cách bật:</strong></p>
+        <ul>
+          <li>Deploy Apps Script (file riêng mình đã gửi bạn) thành Web App, lấy URL dạng <code>https://script.google.com/macros/s/AKfycb.../exec</code>.</li>
+          <li>Mở file dashboard này, tìm dòng <code>const APPS_SCRIPT_URL = "";</code> gần cuối file, dán URL vào giữa hai dấu ngoặc kép.</li>
+          <li>Lưu file, mở lại trình duyệt — góc trên cùng sẽ hiện huy hiệu báo trạng thái kết nối.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>`;
+
+  return { html, mount: null };
+}
+
+/* ============================================================
+   ROUTER / RENDER ROOT
+   ============================================================ */
+function renderTab(tabId, week, allWeeks) {
+  switch (tabId) {
+    case "tong-quan": return renderTabTongQuan(week, allWeeks);
+    case "phac-do": return renderTabPhacDo(week);
+    case "nhom-benh": return renderTabNhomBenh(week);
+    case "theo-vung": return renderTabTheoVung(week);
+    case "huong-dan": return renderTabHuongDan();
+    default: return { html: "", mount: null };
+  }
+}
+
+function renderApp() {
+  const week = currentWeek();
+  const allWeeks = DASHBOARD_DATA.weeks;
+  const tabResult = renderTab(STATE.activeTab, week, allWeeks);
+
+  const root = document.getElementById("app");
+  root.innerHTML = `
+    ${renderSidebar()}
+    <main class="main">
+      ${renderTopbar()}
+      <div class="main__scroll">${tabResult.html}</div>
+    </main>
+    ${renderWeekPicker()}
+  `;
+
+  attachEventListeners();
+  if (tabResult.mount) tabResult.mount();
+}
+
+function attachEventListeners() {
+  // sidebar nav
+  document.querySelectorAll(".sidebar__item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      STATE.activeTab = btn.getAttribute("data-tab");
+      renderApp();
+    });
+  });
+
+  // week picker openers
+  const openPicker = () => { STATE.pickerOpen = true; renderApp(); };
+  const btnSidebar = document.getElementById("btn-week-sidebar");
+  const btnTopbar = document.getElementById("btn-week-topbar");
+  if (btnSidebar) btnSidebar.addEventListener("click", openPicker);
+  if (btnTopbar) btnTopbar.addEventListener("click", openPicker);
+
+  // week picker overlay
+  const overlay = document.getElementById("weekpicker-overlay");
+  if (overlay) {
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) { STATE.pickerOpen = false; renderApp(); }
+    });
+    const box = document.getElementById("weekpicker-box");
+    if (box) box.addEventListener("click", (e) => e.stopPropagation());
+
+    document.querySelectorAll(".weekpicker__item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        STATE.weekIdx = parseInt(btn.getAttribute("data-week-idx"), 10);
+        STATE.pickerOpen = false;
+        renderApp();
+      });
+    });
+  }
+}
+
+/* ============================================================
+   DATA SOURCE — fetch trực tiếp từ Apps Script Web App nếu có,
+   nếu không (chưa cấu hình / lỗi mạng / CORS) sẽ dùng snapshot
+   nhúng sẵn trong DASHBOARD_DATA, không bao giờ làm trắng trang.
+   ============================================================ */
+
+// ĐIỀN URL Web App của bạn vào đây sau khi Deploy Apps Script (xem tab Hướng Dẫn).
+// Dạng: "https://script.google.com/macros/s/AKfycb..../exec"
+// Để trống ("") nếu bạn chỉ muốn dùng dữ liệu snapshot có sẵn.
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKcrEAFUlwfDwmH--WfLReuhIrVb7G-58qIfvvUFxGsOYGZGuGf6qAffCY-GZkhrAH_A/exec";
+
+const DATA_SOURCE_STATE = {
+  mode: "snapshot",      // "snapshot" | "live" | "loading" | "error"
+  errorMessage: null,
+  lastFetchedAt: null,
+};
+
+async function tryLoadLiveData() {
+  if (!APPS_SCRIPT_URL) {
+    DATA_SOURCE_STATE.mode = "snapshot";
+    return;
+  }
+  DATA_SOURCE_STATE.mode = "loading";
+  renderApp();
+  try {
+    const res = await fetch(APPS_SCRIPT_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    if (json.error) throw new Error(json.message || "Apps Script trả lỗi");
+    if (!json.weeks || !json.weeks.length) throw new Error("Dữ liệu trả về rỗng");
+
+    // Cập nhật DASHBOARD_DATA bằng dữ liệu mới lấy được từ Sheet
+    DASHBOARD_DATA.weeks = json.weeks;
+    DASHBOARD_DATA.overall = json.overall;
+    DASHBOARD_DATA.generated_note = json.generated_note;
+    STATE.weekIdx = DASHBOARD_DATA.weeks.length - 1;
+
+    DATA_SOURCE_STATE.mode = "live";
+    DATA_SOURCE_STATE.lastFetchedAt = new Date();
+  } catch (err) {
+    DATA_SOURCE_STATE.mode = "error";
+    DATA_SOURCE_STATE.errorMessage = err.message || String(err);
+    // STATE giữ nguyên dữ liệu snapshot đã nhúng sẵn — dashboard vẫn hoạt động bình thường
+  }
+  renderApp();
+}
+
+function dataSourceBadgeHtml() {
+  const s = DATA_SOURCE_STATE;
+  if (s.mode === "loading") {
+    return `<span class="data-badge data-badge--loading">${icon("clock", 12)} Đang tải dữ liệu mới…</span>`;
+  }
+  if (s.mode === "live") {
+    const t = s.lastFetchedAt ? s.lastFetchedAt.toLocaleTimeString("vi-VN") : "";
+    return `<span class="data-badge data-badge--live">${icon("checkCircle2", 12)} Dữ liệu trực tiếp từ Google Sheet · ${t}</span>`;
+  }
+  if (s.mode === "error") {
+    return `<span class="data-badge data-badge--error" title="${escapeHtml(s.errorMessage || "")}">${icon("info", 12)} Không lấy được dữ liệu mới — đang hiển thị dữ liệu snapshot</span>`;
+  }
+  return `<span class="data-badge data-badge--snapshot">${icon("info", 12)} Dữ liệu snapshot (chưa cấu hình Apps Script URL)</span>`;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderApp();
+tryLoadLiveData();
+
+
+</script>
+</body>
+</html>
